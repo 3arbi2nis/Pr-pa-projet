@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>Espace Prépa — Organisation</title>
   <style>
     :root {
@@ -215,11 +217,17 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       background: var(--surface);
+      flex-wrap: wrap;
     }
     .cal-hint {
       color: var(--muted);
       font-size: 13px;
+    }
+    .cal-toolbar-btns {
+      display: flex;
+      gap: 8px;
     }
     .grid-scroll {
       flex: 1;
@@ -314,6 +322,7 @@
     .modal {
       background: var(--surface);
       width: 360px;
+      max-width: 92vw;
       border-radius: 10px;
       padding: 20px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.15);
@@ -329,6 +338,14 @@
       display: flex;
       justify-content: space-between;
       margin-top: 8px;
+    }
+
+    @media (max-width: 768px) {
+      header { padding: 0 10px; height: auto; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
+      .tab-panel.active { flex-direction: column; overflow-y: auto; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 12px; }
+      .grid-scroll { overflow-x: auto; }
+      .grid-header, .grid-body { min-width: 680px; }
     }
   </style>
 </head>
@@ -357,7 +374,7 @@
           <div class="cal-list" id="calendarList"></div>
           <form class="new-cal-form" id="newCalForm">
             <div class="new-cal-row">
-              <input type="text" id="newCalName" placeholder="Ex: Khôlles, Révisions..." required />
+              <input type="text" id="newCalName" placeholder="Ex: Révisions, DS..." required />
               <input type="color" id="newCalColor" value="#10b981" title="Couleur du calendrier" />
             </div>
             <button type="submit" class="btn">+ Créer un calque</button>
@@ -368,7 +385,10 @@
       <div class="calendar-wrapper">
         <div class="cal-toolbar">
           <span class="cal-hint">Cliquez sur une case pour ajouter un créneau, ou sur un bloc pour le modifier.</span>
-          <button class="btn btn-primary" id="openNewEventBtn">+ Ajouter un créneau</button>
+          <div class="cal-toolbar-btns">
+            <button class="btn" id="resetEdtBtn" title="Recharger l'emploi du temps de base">Réinitialiser l'EDT</button>
+            <button class="btn btn-primary" id="openNewEventBtn">+ Ajouter un créneau</button>
+          </div>
         </div>
         <div class="grid-scroll">
           <div class="grid-header">
@@ -438,7 +458,7 @@
       </div>
       <div class="form-group">
         <label>Salle ou note (optionnel)</label>
-        <input type="text" id="eventNote" placeholder="Ex: Salle 204 / Avec M. Dupont" />
+        <input type="text" id="eventNote" placeholder="Ex: Salle C103" />
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-danger" id="deleteEventBtn" style="display:none">Supprimer</button>
@@ -451,7 +471,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'prepa_workspace_v1';
+    const STORAGE_KEY = 'prepa_workspace_v2';
     const START_HOUR = 8;
     const END_HOUR = 22;
     const HOUR_HEIGHT = 48;
@@ -459,18 +479,35 @@
     const defaultData = {
       calendars: [
         { id: 'cal_cours', name: 'Cours officiels', color: '#2563eb', visible: true },
-        { id: 'cal_kholles', name: 'Khôlles & DS', color: '#dc2626', visible: true },
         { id: 'cal_perso', name: 'Révisions perso', color: '#059669', visible: true }
       ],
       events: [
-        { id: 'ev_1', calendarId: 'cal_cours', day: 0, start: '08:00', end: '10:00', title: 'Mathématiques', note: 'Amphi A' },
-        { id: 'ev_2', calendarId: 'cal_cours', day: 0, start: '10:00', end: '12:00', title: 'Physique-Chimie', note: 'Salle 12' },
-        { id: 'ev_3', calendarId: 'cal_kholles', day: 0, start: '17:00', end: '18:00', title: 'Khôlle de Maths', note: 'Salle 302' },
-        { id: 'ev_4', calendarId: 'cal_perso', day: 0, start: '17:00', end: '19:00', title: 'Travail TD Physique', note: 'Superposé pour test' }
+        // Lundi
+        { id: 'ev_l1', calendarId: 'cal_cours', day: 0, start: '08:00', end: '09:50', title: 'Histoire-Géo-Géopo', note: 'Salle B310' },
+        { id: 'ev_l2', calendarId: 'cal_cours', day: 0, start: '10:05', end: '11:55', title: 'Maths Informatique', note: 'Salle C103' },
+        { id: 'ev_l3', calendarId: 'cal_cours', day: 0, start: '14:00', end: '14:55', title: 'Anglais', note: 'Salle C105' },
+        { id: 'ev_l4', calendarId: 'cal_cours', day: 0, start: '15:00', end: '15:50', title: 'Espagnol', note: 'Salle C106' },
+        // Mardi
+        { id: 'ev_ma1', calendarId: 'cal_cours', day: 1, start: '10:05', end: '11:55', title: 'Espagnol', note: 'Salle C208' },
+        { id: 'ev_ma2', calendarId: 'cal_cours', day: 1, start: '12:55', end: '14:55', title: 'Maths Informatique', note: 'Salle C007' },
+        // Mercredi
+        { id: 'ev_me1', calendarId: 'cal_cours', day: 2, start: '08:00', end: '09:50', title: 'Maths Informatique', note: 'Salle C104' },
+        { id: 'ev_me2', calendarId: 'cal_cours', day: 2, start: '10:05', end: '11:55', title: 'Histoire-Géo-Géopo', note: 'Salle B310' },
+        { id: 'ev_me3', calendarId: 'cal_cours', day: 2, start: '12:55', end: '13:50', title: 'Histoire-Géo-Géopo', note: 'Salle B310' },
+        // Jeudi
+        { id: 'ev_j1', calendarId: 'cal_cours', day: 3, start: '08:00', end: '09:50', title: 'Anglais', note: 'Salle C105' },
+        { id: 'ev_j2', calendarId: 'cal_cours', day: 3, start: '10:05', end: '11:55', title: 'CSH-Lettres', note: 'Salle C206' },
+        { id: 'ev_j3', calendarId: 'cal_cours', day: 3, start: '12:55', end: '14:55', title: 'Maths-Info TD', note: 'Salle C008' },
+        { id: 'ev_j4', calendarId: 'cal_cours', day: 3, start: '14:55', end: '16:05', title: 'Maths-Info TD', note: 'Salle C006' },
+        // Vendredi
+        { id: 'ev_v1', calendarId: 'cal_cours', day: 4, start: '08:00', end: '09:50', title: 'CSH-Lettres', note: 'Salle B311' },
+        { id: 'ev_v2', calendarId: 'cal_cours', day: 4, start: '10:05', end: '11:55', title: 'Maths Informatique', note: 'Salle DE03' },
+        { id: 'ev_v3', calendarId: 'cal_cours', day: 4, start: '13:50', end: '15:50', title: 'CSH-Philo', note: 'Salle C007' },
+        { id: 'ev_v4', calendarId: 'cal_cours', day: 4, start: '16:05', end: '18:00', title: 'Maths Informatique', note: 'Salle C007' }
       ]
     };
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultData));
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -549,18 +586,24 @@
       renderCalendars();
     });
 
-    // Conversion heure "HH:MM" en minutes depuis 00:00
+    document.getElementById('resetEdtBtn').addEventListener('click', () => {
+      if (confirm('Remettre l’emploi du temps de base (cela effacera tes ajouts manuels) ?')) {
+        state = JSON.parse(JSON.stringify(defaultData));
+        saveState();
+        renderCalendars();
+        renderGrid();
+      }
+    });
+
     function timeToMinutes(t) {
       const [h, m] = t.split(':').map(Number);
       return h * 60 + m;
     }
 
-    // Rendu de la grille horaire et gestion de la superposition
     function renderGrid() {
       const grid = document.getElementById('gridBody');
       grid.innerHTML = '';
 
-      // Colonne des heures
       const timeCol = document.createElement('div');
       timeCol.className = 'time-col';
       for (let h = START_HOUR; h < END_HOUR; h++) {
@@ -577,7 +620,6 @@
         const dayCol = document.createElement('div');
         dayCol.className = 'day-col';
 
-        // Clic sur une case vide pour créer un créneau
         dayCol.addEventListener('click', (e) => {
           if (e.target !== dayCol) return;
           const rect = dayCol.getBoundingClientRect();
@@ -588,7 +630,6 @@
           openModal(null, d, startStr, endStr);
         });
 
-        // Filtrer et trier les événements visibles du jour
         const dayEvents = state.events
           .filter(ev => ev.day === d && visibleCalIds.has(ev.calendarId))
           .map(ev => ({
@@ -598,7 +639,6 @@
           }))
           .sort((a, b) => a.startMin - b.startMin || b.endMin - a.endMin);
 
-        // Placement côte à côte si superposition
         const columns = [];
         dayEvents.forEach(ev => {
           let placed = false;
@@ -619,7 +659,6 @@
 
         dayEvents.forEach(ev => {
           const cal = state.calendars.find(c => c.id === ev.calendarId);
-          // Trouver combien d'événements chevauchent simultanément celui-ci
           const overlapping = dayEvents.filter(other => other.startMin < ev.endMin && other.endMin > ev.startMin);
           const totalCols = Math.max(...overlapping.map(o => o.colIndex)) + 1;
 
@@ -650,7 +689,6 @@
       }
     }
 
-    // Gestion de la modale
     const modal = document.getElementById('eventModal');
     function openModal(ev = null, day = 0, start = '08:00', end = '10:00') {
       document.getElementById('modalTitle').textContent = ev ? 'Modifier le créneau' : 'Nouveau créneau';
@@ -702,7 +740,6 @@
       modal.classList.remove('open');
     });
 
-    // Sauvegarde et restauration JSON
     document.getElementById('exportBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -735,7 +772,6 @@
       reader.readAsText(file);
     });
 
-    // Initialisation
     renderCalendars();
     renderGrid();
   </script>
