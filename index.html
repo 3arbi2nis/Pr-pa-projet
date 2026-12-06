@@ -145,6 +145,11 @@
       padding: 6px 8px;
       border-radius: 6px;
       background: var(--bg);
+      cursor: pointer;
+    }
+    .cal-item.selected {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
     }
     .cal-item label {
       display: flex;
@@ -183,7 +188,7 @@
       display: flex;
       gap: 6px;
     }
-    input[type="text"], select, input[type="time"] {
+    input[type="text"], input[type="number"], select, input[type="time"] {
       width: 100%;
       padding: 6px 9px;
       border: 1px solid var(--border);
@@ -204,7 +209,7 @@
     }
 
     /* Grille horaire */
-    .calendar-wrapper {
+    .calendar-wrapper, .td-wrapper {
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -228,6 +233,7 @@
     .cal-toolbar-btns {
       display: flex;
       gap: 8px;
+      align-items: center;
     }
     .grid-scroll {
       flex: 1;
@@ -256,7 +262,7 @@
       display: grid;
       grid-template-columns: 56px repeat(6, 1fr);
       position: relative;
-      height: calc(14 * var(--hour-height)); /* 08h à 22h */
+      height: calc(14 * var(--hour-height));
     }
     .time-col {
       display: flex;
@@ -295,7 +301,78 @@
     .event-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .event-meta { font-size: 11px; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Onglets en attente */
+    /* Onglet Tableaux TD Maths */
+    .td-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .td-stats {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .stat-badge {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .td-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .td-table th {
+      background: var(--bg);
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .td-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    /* Couleurs de statut des exercices */
+    tr.status-todo { background-color: #ffffff; }
+    tr.status-done { background-color: #dcfce7; }
+    tr.status-help { background-color: #fef9c3; }
+    tr.status-redo { background-color: #fee2e2; }
+
+    .status-select {
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .exo-name-input {
+      font-weight: 600;
+      background: rgba(255,255,255,0.75);
+    }
+    .exo-note-input {
+      background: rgba(255,255,255,0.75);
+    }
+    .batch-add-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 14px;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    /* Onglet en attente */
     .placeholder-box {
       margin: auto;
       text-align: center;
@@ -413,12 +490,20 @@
       </div>
     </section>
 
-    <!-- ONGLET 3 : TABLEAUX -->
+    <!-- ONGLET 3 : TABLEAUX (SUIVI TD MATHS) -->
     <section id="tab-tableaux" class="tab-panel">
-      <div class="placeholder-box">
-        <h3>Onglet Tableaux</h3>
-        <p>Prêt à être configuré. Dis-moi quels tableaux tu veux suivre (notes de DS/khôlles, avancement des chapitres, fiches de révision).</p>
-      </div>
+      <aside class="sidebar">
+        <div>
+          <h2>Mes feuilles de TD</h2>
+          <div class="cal-list" id="tdSheetList"></div>
+          <form class="new-cal-form" id="newTdForm">
+            <input type="text" id="newTdName" placeholder="Ex: TD 03 — Probabilités" required />
+            <button type="submit" class="btn">+ Nouveau tableau TD</button>
+          </form>
+        </div>
+      </aside>
+
+      <div class="td-wrapper" id="tdMainArea"></div>
     </section>
   </main>
 
@@ -476,38 +561,51 @@
     const END_HOUR = 22;
     const HOUR_HEIGHT = 48;
 
+    const defaultTdSheets = [
+      {
+        id: 'td_1',
+        title: 'TD 01 — Algèbre linéaire',
+        exercises: [
+          { id: 'ex_1', num: 'Exercice 1', status: 'done', note: 'Bien maîtriser le pivot de Gauss' },
+          { id: 'ex_2', num: 'Exercice 2', status: 'help', note: 'Revoir la condition de liberté d’une famille' },
+          { id: 'ex_3', num: 'Exercice 3', status: 'redo', note: 'Bloqué sur la question 2b' },
+          { id: 'ex_4', num: 'Exercice 4', status: 'todo', note: '' }
+        ]
+      }
+    ];
+
     const defaultData = {
       calendars: [
         { id: 'cal_cours', name: 'Cours officiels', color: '#2563eb', visible: true },
         { id: 'cal_perso', name: 'Révisions perso', color: '#059669', visible: true }
       ],
       events: [
-        // Lundi
         { id: 'ev_l1', calendarId: 'cal_cours', day: 0, start: '08:00', end: '09:50', title: 'Histoire-Géo-Géopo', note: 'Salle B310' },
         { id: 'ev_l2', calendarId: 'cal_cours', day: 0, start: '10:05', end: '11:55', title: 'Maths Informatique', note: 'Salle C103' },
         { id: 'ev_l3', calendarId: 'cal_cours', day: 0, start: '14:00', end: '14:55', title: 'Anglais', note: 'Salle C105' },
         { id: 'ev_l4', calendarId: 'cal_cours', day: 0, start: '15:00', end: '15:50', title: 'Espagnol', note: 'Salle C106' },
-        // Mardi
         { id: 'ev_ma1', calendarId: 'cal_cours', day: 1, start: '10:05', end: '11:55', title: 'Espagnol', note: 'Salle C208' },
         { id: 'ev_ma2', calendarId: 'cal_cours', day: 1, start: '12:55', end: '14:55', title: 'Maths Informatique', note: 'Salle C007' },
-        // Mercredi
         { id: 'ev_me1', calendarId: 'cal_cours', day: 2, start: '08:00', end: '09:50', title: 'Maths Informatique', note: 'Salle C104' },
         { id: 'ev_me2', calendarId: 'cal_cours', day: 2, start: '10:05', end: '11:55', title: 'Histoire-Géo-Géopo', note: 'Salle B310' },
         { id: 'ev_me3', calendarId: 'cal_cours', day: 2, start: '12:55', end: '13:50', title: 'Histoire-Géo-Géopo', note: 'Salle B310' },
-        // Jeudi
         { id: 'ev_j1', calendarId: 'cal_cours', day: 3, start: '08:00', end: '09:50', title: 'Anglais', note: 'Salle C105' },
         { id: 'ev_j2', calendarId: 'cal_cours', day: 3, start: '10:05', end: '11:55', title: 'CSH-Lettres', note: 'Salle C206' },
         { id: 'ev_j3', calendarId: 'cal_cours', day: 3, start: '12:55', end: '14:55', title: 'Maths-Info TD', note: 'Salle C008' },
         { id: 'ev_j4', calendarId: 'cal_cours', day: 3, start: '14:55', end: '16:05', title: 'Maths-Info TD', note: 'Salle C006' },
-        // Vendredi
         { id: 'ev_v1', calendarId: 'cal_cours', day: 4, start: '08:00', end: '09:50', title: 'CSH-Lettres', note: 'Salle B311' },
         { id: 'ev_v2', calendarId: 'cal_cours', day: 4, start: '10:05', end: '11:55', title: 'Maths Informatique', note: 'Salle DE03' },
         { id: 'ev_v3', calendarId: 'cal_cours', day: 4, start: '13:50', end: '15:50', title: 'CSH-Philo', note: 'Salle C007' },
         { id: 'ev_v4', calendarId: 'cal_cours', day: 4, start: '16:05', end: '18:00', title: 'Maths Informatique', note: 'Salle C007' }
-      ]
+      ],
+      tdSheets: defaultTdSheets
     };
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultData));
+    if (!state.tdSheets) {
+      state.tdSheets = JSON.parse(JSON.stringify(defaultTdSheets));
+    }
+    let activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -523,7 +621,7 @@
       });
     });
 
-    // Rendu de la liste des calques (emplois du temps superposables)
+    // --- PARTIE 1 : CALENDRIER ---
     function renderCalendars() {
       const list = document.getElementById('calendarList');
       const select = document.getElementById('eventCalendar');
@@ -587,8 +685,9 @@
     });
 
     document.getElementById('resetEdtBtn').addEventListener('click', () => {
-      if (confirm('Remettre l’emploi du temps de base (cela effacera tes ajouts manuels) ?')) {
-        state = JSON.parse(JSON.stringify(defaultData));
+      if (confirm('Remettre l’emploi du temps de base (tes tableaux TD seront conservés) ?')) {
+        state.calendars = JSON.parse(JSON.stringify(defaultData.calendars));
+        state.events = JSON.parse(JSON.stringify(defaultData.events));
         saveState();
         renderCalendars();
         renderGrid();
@@ -740,6 +839,213 @@
       modal.classList.remove('open');
     });
 
+    // --- PARTIE 2 : TABLEAUX SUIVI TD MATHS ---
+    function renderTdSidebar() {
+      const list = document.getElementById('tdSheetList');
+      list.innerHTML = '';
+
+      state.tdSheets.forEach(sheet => {
+        const doneCount = sheet.exercises.filter(e => e.status === 'done').length;
+        const total = sheet.exercises.length;
+        const item = document.createElement('div');
+        item.className = 'cal-item' + (sheet.id === activeTdId ? ' selected' : '');
+        item.innerHTML = `
+          <div style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500;">
+            ${sheet.title} <span style="color:var(--muted); font-size:12px;">(${doneCount}/${total})</span>
+          </div>
+          <button class="cal-del" data-id="${sheet.id}" title="Supprimer ce TD">×</button>
+        `;
+        item.addEventListener('click', (e) => {
+          if (e.target.classList.contains('cal-del')) return;
+          activeTdId = sheet.id;
+          renderTdSidebar();
+          renderTdMain();
+        });
+        item.querySelector('.cal-del').addEventListener('click', () => {
+          if (confirm(`Supprimer « ${sheet.title} » ?`)) {
+            state.tdSheets = state.tdSheets.filter(s => s.id !== sheet.id);
+            if (activeTdId === sheet.id) {
+              activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
+            }
+            saveState();
+            renderTdSidebar();
+            renderTdMain();
+          }
+        });
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById('newTdForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('newTdName');
+      const title = input.value.trim();
+      if (!title) return;
+      const newSheet = {
+        id: 'td_' + Date.now(),
+        title,
+        exercises: [
+          { id: 'ex_' + Date.now() + '_1', num: 'Exercice 1', status: 'todo', note: '' },
+          { id: 'ex_' + Date.now() + '_2', num: 'Exercice 2', status: 'todo', note: '' },
+          { id: 'ex_' + Date.now() + '_3', num: 'Exercice 3', status: 'todo', note: '' }
+        ]
+      };
+      state.tdSheets.push(newSheet);
+      activeTdId = newSheet.id;
+      input.value = '';
+      saveState();
+      renderTdSidebar();
+      renderTdMain();
+    });
+
+    function renderTdMain() {
+      const container = document.getElementById('tdMainArea');
+      const sheet = state.tdSheets.find(s => s.id === activeTdId);
+
+      if (!sheet) {
+        container.innerHTML = `
+          <div class="placeholder-box">
+            <h3>Aucun tableau sélectionné</h3>
+            <p>Crée une nouvelle feuille de TD dans le menu à gauche pour suivre tes exercices.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const countDone = sheet.exercises.filter(e => e.status === 'done').length;
+      const countHelp = sheet.exercises.filter(e => e.status === 'help').length;
+      const countRedo = sheet.exercises.filter(e => e.status === 'redo').length;
+      const countTodo = sheet.exercises.filter(e => e.status === 'todo').length;
+
+      container.innerHTML = `
+        <div class="cal-toolbar">
+          <input type="text" id="activeTdTitleInput" value="${sheet.title}" style="max-width:340px; font-weight:700; font-size:15px;" />
+          <div class="cal-toolbar-btns">
+            <button class="btn btn-primary" id="addSingleExoBtn">+ Ajouter un exercice</button>
+          </div>
+        </div>
+        <div class="td-content">
+          <div class="td-stats">
+            <span class="stat-badge" style="background:#dcfce7; border-color:#86efac;">Réussi seul : ${countDone}</span>
+            <span class="stat-badge" style="background:#fef9c3; border-color:#fde047;">Avec aide / corr. : ${countHelp}</span>
+            <span class="stat-badge" style="background:#fee2e2; border-color:#fca5a5;">À refaire : ${countRedo}</span>
+            <span class="stat-badge">À faire : ${countTodo}</span>
+          </div>
+
+          <table class="td-table">
+            <thead>
+              <tr>
+                <th style="width:170px">Exercice</th>
+                <th style="width:210px">Code couleur / État</th>
+                <th>Petite note / Remarque</th>
+                <th style="width:45px"></th>
+              </tr>
+            </thead>
+            <tbody id="tdTableBody"></tbody>
+          </table>
+
+          <div class="batch-add-bar">
+            <span style="font-size:13px; font-weight:500;">Générer d'un coup :</span>
+            <input type="number" id="batchCount" value="10" min="1" max="50" style="width:75px" />
+            <span style="font-size:13px; color:var(--muted);">exercices numérotés</span>
+            <button class="btn" id="generateBatchBtn">Créer la liste</button>
+          </div>
+        </div>
+      `;
+
+      // Édition du titre du TD
+      document.getElementById('activeTdTitleInput').addEventListener('input', (e) => {
+        sheet.title = e.target.value;
+        saveState();
+        renderTdSidebar();
+      });
+
+      // Ajout d'un exercice
+      document.getElementById('addSingleExoBtn').addEventListener('click', () => {
+        const nextNum = sheet.exercises.length + 1;
+        sheet.exercises.push({
+          id: 'ex_' + Date.now(),
+          num: 'Exercice ' + nextNum,
+          status: 'todo',
+          note: ''
+        });
+        saveState();
+        renderTdSidebar();
+        renderTdMain();
+      });
+
+      // Génération en lot
+      document.getElementById('generateBatchBtn').addEventListener('click', () => {
+        const n = parseInt(document.getElementById('batchCount').value, 10);
+        if (!n || n < 1) return;
+        const startIdx = sheet.exercises.length + 1;
+        for (let i = 0; i < n; i++) {
+          sheet.exercises.push({
+            id: 'ex_' + Date.now() + '_' + i,
+            num: 'Exercice ' + (startIdx + i),
+            status: 'todo',
+            note: ''
+          });
+        }
+        saveState();
+        renderTdSidebar();
+        renderTdMain();
+      });
+
+      // Remplissage des lignes du tableau
+      const tbody = document.getElementById('tdTableBody');
+      sheet.exercises.forEach(exo => {
+        const tr = document.createElement('tr');
+        tr.className = 'status-' + exo.status;
+        tr.innerHTML = `
+          <td>
+            <input type="text" class="exo-name-input" value="${exo.num}" />
+          </td>
+          <td>
+            <select class="status-select">
+              <option value="todo" ${exo.status === 'todo' ? 'selected' : ''}>⚪ À faire</option>
+              <option value="done" ${exo.status === 'done' ? 'selected' : ''}>🟢 Réussi seul</option>
+              <option value="help" ${exo.status === 'help' ? 'selected' : ''}>🟡 Avec correction / aide</option>
+              <option value="redo" ${exo.status === 'redo' ? 'selected' : ''}>🔴 À refaire / bloqué</option>
+            </select>
+          </td>
+          <td>
+            <input type="text" class="exo-note-input" value="${exo.note}" placeholder="Ajouter une note, méthode, piège..." />
+          </td>
+          <td style="text-align:center">
+            <button class="cal-del" title="Supprimer cette ligne">×</button>
+          </td>
+        `;
+
+        tr.querySelector('.exo-name-input').addEventListener('input', (e) => {
+          exo.num = e.target.value;
+          saveState();
+        });
+
+        tr.querySelector('.status-select').addEventListener('change', (e) => {
+          exo.status = e.target.value;
+          saveState();
+          renderTdSidebar();
+          renderTdMain();
+        });
+
+        tr.querySelector('.exo-note-input').addEventListener('input', (e) => {
+          exo.note = e.target.value;
+          saveState();
+        });
+
+        tr.querySelector('.cal-del').addEventListener('click', () => {
+          sheet.exercises = sheet.exercises.filter(item => item.id !== exo.id);
+          saveState();
+          renderTdSidebar();
+          renderTdMain();
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Sauvegarde et restauration JSON
     document.getElementById('exportBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -760,10 +1066,14 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           if (parsed.calendars && parsed.events) {
+            if (!parsed.tdSheets) parsed.tdSheets = JSON.parse(JSON.stringify(defaultTdSheets));
             state = parsed;
+            activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
             saveState();
             renderCalendars();
             renderGrid();
+            renderTdSidebar();
+            renderTdMain();
           }
         } catch {
           alert('Fichier de sauvegarde invalide.');
@@ -772,8 +1082,11 @@
       reader.readAsText(file);
     });
 
+    // Initialisation
     renderCalendars();
     renderGrid();
+    renderTdSidebar();
+    renderTdMain();
   </script>
 </body>
 </html>
