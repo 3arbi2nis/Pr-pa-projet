@@ -75,7 +75,30 @@
     .backup-actions {
       display: flex;
       gap: 8px;
+      align-items: center;
     }
+    .sync-status {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .sync-dot.ok { background: #10b981; }
+    .sync-dot.busy { background: #f59e0b; }
+    .sync-dot.err { background: #ef4444; }
+
     button.btn {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -120,13 +143,13 @@
 
     /* Barre latérale commune */
     .sidebar {
-      width: 260px;
+      width: 270px;
       background: var(--surface);
       border-right: 1px solid var(--border);
       padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
       overflow-y: auto;
       flex-shrink: 0;
     }
@@ -137,6 +160,31 @@
       color: var(--muted);
       margin-bottom: 10px;
     }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
     .cal-list {
       display: flex;
       flex-direction: column;
@@ -192,7 +240,7 @@
       display: flex;
       gap: 6px;
     }
-    input[type="text"], input[type="number"], select, input[type="time"] {
+    input[type="text"], input[type="password"], input[type="number"], select, input[type="time"] {
       width: 100%;
       padding: 6px 9px;
       border: 1px solid var(--border);
@@ -514,7 +562,7 @@
       font-size: 12px;
     }
 
-    /* Onglet Tableaux TD Maths */
+    /* Onglet Tableaux TD Maths & Géopolitique */
     .td-content {
       flex: 1;
       overflow-y: auto;
@@ -557,7 +605,7 @@
       vertical-align: middle;
     }
 
-    /* 8 nuances de maîtrise */
+    /* 8 nuances de maîtrise Maths */
     tr.status-todo { background-color: #ffffff; }
     tr.status-skip { background-color: #ecfdf5; }
     tr.status-parfait { background-color: #dcfce7; }
@@ -566,6 +614,12 @@
     tr.status-moyen { background-color: #fef3c7; }
     tr.status-dur { background-color: #ffedd5; }
     tr.status-extdur { background-color: #fee2e2; }
+
+    /* Couleurs d'avancement Géopolitique */
+    tr.geo-learnt { background-color: #dcfce7; }
+    tr.geo-ficha100 { background-color: #eff6ff; }
+    tr.geo-progress { background-color: #fefce8; }
+    tr.geo-none { background-color: #ffffff; }
 
     .status-select {
       font-weight: 600;
@@ -586,6 +640,18 @@
       height: 17px;
       cursor: pointer;
       accent-color: #dc2626;
+    }
+    .learnt-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .learnt-cell input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+      accent-color: #16a34a;
+      flex-shrink: 0;
     }
     .batch-add-bar {
       display: flex;
@@ -611,7 +677,7 @@
     .placeholder-box h3 { margin-bottom: 8px; font-size: 16px; }
     .placeholder-box p { color: var(--muted); font-size: 13px; }
 
-    /* Modale d'ajout / édition */
+    /* Modales */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -624,7 +690,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--surface);
-      width: 360px;
+      width: 390px;
       max-width: 92vw;
       border-radius: 10px;
       padding: 20px;
@@ -642,12 +708,21 @@
       justify-content: space-between;
       margin-top: 8px;
     }
+    .help-text {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
 
     @media (max-width: 900px) {
       .todo-board { grid-template-columns: 1fr; }
     }
     @media (max-width: 768px) {
-      header { padding: 0 10px; height: auto; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
+      header { padding: 0 10px; height: auto; flex-wrap: wrap; gap: 6px; padding-top: 8px; padding-bottom: 6px; }
       .tab-panel.active { flex-direction: column; overflow-y: auto; }
       .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 12px; }
       .grid-scroll { overflow-x: auto; }
@@ -665,8 +740,13 @@
       <button class="tab-btn" data-tab="tableaux">Tableaux</button>
     </nav>
     <div class="backup-actions">
-      <button class="btn" id="exportBtn" title="Télécharger une copie de sauvegarde">Sauvegarder</button>
-      <button class="btn" id="importBtn" title="Charger un fichier de sauvegarde">Restaurer</button>
+      <div class="sync-status" id="openSyncBtn" title="Configurer ou forcer la synchronisation GitHub">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">Synchro off</span>
+      </div>
+      <button class="btn btn-sm" id="forcePullBtn" title="Actualiser depuis GitHub maintenant" style="display:none">↻</button>
+      <button class="btn btn-sm" id="exportBtn" title="Télécharger une copie JSON">Export</button>
+      <button class="btn btn-sm" id="importBtn" title="Charger un fichier JSON">Import</button>
       <input type="file" id="importFile" accept=".json" style="display:none" />
     </div>
   </header>
@@ -719,10 +799,15 @@
       </div>
     </section>
 
-    <!-- ONGLET 3 : TABLEAUX (SUIVI TD MATHS) -->
+    <!-- ONGLET 3 : TABLEAUX (TD MATHS & GÉOPOLITIQUE) -->
     <section id="tab-tableaux" class="tab-panel">
       <aside class="sidebar">
-        <div>
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" id="modeMathsBtn">Maths (TD)</button>
+          <button type="button" class="mode-btn" id="modeGeoBtn">Géopolitique</button>
+        </div>
+
+        <div id="mathsSidebarBlock">
           <h2>Mes feuilles de TD</h2>
           <div class="cal-list" id="tdSheetList"></div>
           <form class="new-cal-form" id="newTdForm">
@@ -730,9 +815,18 @@
             <button type="submit" class="btn">+ Nouveau tableau TD</button>
           </form>
         </div>
+
+        <div id="geoSidebarBlock" style="display:none;">
+          <h2>Mes chapitres Géopo</h2>
+          <div class="cal-list" id="geoChapterList"></div>
+          <form class="new-cal-form" id="newGeoForm">
+            <input type="text" id="newGeoName" placeholder="Ex: Chapitre 2 — Puissance & mers" required />
+            <button type="submit" class="btn">+ Nouveau chapitre</button>
+          </form>
+        </div>
       </aside>
 
-      <div class="td-wrapper" id="tdMainArea"></div>
+      <div class="td-wrapper" id="tableauxMainArea"></div>
     </section>
   </main>
 
@@ -784,8 +878,36 @@
     </div>
   </div>
 
+  <!-- MODALE SYNCHRONISATION GITHUB GIST -->
+  <div class="modal-backdrop" id="syncModal">
+    <div class="modal">
+      <h3>Synchronisation automatique (GitHub Gist)</h3>
+      <div class="help-text">
+        Permet de relier ton Mac et ton téléphone automatiquement via un Gist privé sur ton compte GitHub. La clé reste uniquement dans ton navigateur.
+      </div>
+      <div class="form-group">
+        <label>Token GitHub (scope : gist)</label>
+        <input type="password" id="syncTokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
+      </div>
+      <div class="form-group">
+        <label>ID du Gist (laisser vide sur le 1er appareil)</label>
+        <input type="text" id="syncGistIdInput" placeholder="Sera créé automatiquement, puis à coller sur le téléphone" />
+      </div>
+      <div id="syncConfigMsg" style="font-size:12px; color:var(--accent); font-weight:500;"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" id="disableSyncBtn">Désactiver</button>
+        <div style="display:flex; gap:8px; margin-left:auto">
+          <button type="button" class="btn" id="closeSyncModalBtn">Fermer</button>
+          <button type="button" class="btn btn-primary" id="saveSyncBtn">Connecter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'prepa_workspace_v2';
+    const SYNC_CONFIG_KEY = 'prepa_github_sync_cfg';
+    const GIST_FILENAME = 'prepa-workspace-data.json';
     const START_HOUR = 8;
     const END_HOUR = 22;
     const HOUR_HEIGHT = 48;
@@ -802,6 +924,8 @@
       { value: 'extdur', label: '🔴 Extrêmement dur' }
     ];
 
+    const FICHE_PERCENTAGES = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+
     const defaultTdSheets = [
       {
         id: 'td_1',
@@ -815,7 +939,19 @@
       }
     ];
 
+    const defaultGeoChapters = [
+      {
+        id: 'geo_1',
+        title: 'Chapitre 1 — Géopolitique',
+        items: [
+          { id: 'gitem_1', topic: 'Partie I — Cours (notions & enjeux)', fichePct: 100, learnt: false, note: 'Tout ce qui a été fait en cours est fiché (100%)' },
+          { id: 'gitem_2', topic: 'Partie II — Cours (acteurs & espaces)', fichePct: 40, learnt: false, note: 'Suite du cours en attente avec le prof' }
+        ]
+      }
+    ];
+
     const defaultData = {
+      updatedAt: 0,
       calendars: [
         { id: 'cal_cours', name: 'Cours officiels', color: '#2563eb', visible: true },
         { id: 'cal_perso', name: 'Révisions perso', color: '#059669', visible: true },
@@ -841,6 +977,7 @@
         { id: 'ev_v4', calendarId: 'cal_cours', day: 4, start: '16:05', end: '18:00', title: 'Maths Informatique', note: 'Salle C007' }
       ],
       tdSheets: defaultTdSheets,
+      geoChapters: defaultGeoChapters,
       homeworkTodos: [],
       dailyChrono: [
         { id: 'ch_1', title: 'Anki Maths (définitions & théorèmes)', duration: 30, done: false },
@@ -849,33 +986,208 @@
       classicTodos: []
     };
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultData));
-
-    // Migration douce des anciennes données si existantes
-    if (!state.calendars.some(c => c.id === 'cal_devoirs')) {
-      state.calendars.push({ id: 'cal_devoirs', name: 'Devoirs', color: '#d97706', visible: true });
-    }
-    if (!state.tdSheets) state.tdSheets = JSON.parse(JSON.stringify(defaultTdSheets));
-    state.tdSheets.forEach(s => {
-      s.exercises.forEach(ex => {
-        if (ex.status === 'done') ex.status = 'parfait';
-        if (ex.status === 'help') ex.status = 'indic';
-        if (ex.status === 'redo') { ex.status = 'dur'; ex.toReview = true; }
-        if (typeof ex.toReview === 'undefined') ex.toReview = false;
+    function normalizeState(raw) {
+      const s = raw || JSON.parse(JSON.stringify(defaultData));
+      if (!s.updatedAt) s.updatedAt = Date.now();
+      if (!s.calendars) s.calendars = JSON.parse(JSON.stringify(defaultData.calendars));
+      if (!s.calendars.some(c => c.id === 'cal_devoirs')) {
+        s.calendars.push({ id: 'cal_devoirs', name: 'Devoirs', color: '#d97706', visible: true });
+      }
+      if (!s.events) s.events = JSON.parse(JSON.stringify(defaultData.events));
+      if (!s.tdSheets) s.tdSheets = JSON.parse(JSON.stringify(defaultTdSheets));
+      s.tdSheets.forEach(sheet => {
+        sheet.exercises.forEach(ex => {
+          if (ex.status === 'done') ex.status = 'parfait';
+          if (ex.status === 'help') ex.status = 'indic';
+          if (ex.status === 'redo') { ex.status = 'dur'; ex.toReview = true; }
+          if (typeof ex.toReview === 'undefined') ex.toReview = false;
+        });
       });
-    });
-    if (!state.homeworkTodos) state.homeworkTodos = [];
-    if (!state.dailyChrono) state.dailyChrono = JSON.parse(JSON.stringify(defaultData.dailyChrono));
-    if (!state.classicTodos) state.classicTodos = [];
-
-    let activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
-    let activeTodoSubtab = 'all'; // 'all' | 'devoirs' | 'chrono' | 'classique' | 'revoir'
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!s.geoChapters) s.geoChapters = JSON.parse(JSON.stringify(defaultGeoChapters));
+      s.geoChapters.forEach(ch => {
+        if (!Array.isArray(ch.items)) ch.items = [];
+        ch.items.forEach(it => {
+          it.fichePct = Math.min(100, Math.max(0, Math.round((Number(it.fichePct) || 0) / 10) * 10));
+          it.learnt = Boolean(it.learnt);
+          if (typeof it.note === 'undefined') it.note = '';
+        });
+      });
+      if (!s.homeworkTodos) s.homeworkTodos = [];
+      if (!s.dailyChrono) s.dailyChrono = JSON.parse(JSON.stringify(defaultData.dailyChrono));
+      if (!s.classicTodos) s.classicTodos = [];
+      return s;
     }
 
-    // Navigation entre onglets principaux
+    let state = normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)));
+    let syncConfig = JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY)) || { token: '', gistId: '' };
+    let activeTableauxMode = 'maths'; // 'maths' | 'geo'
+    let activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
+    let activeGeoId = state.geoChapters.length > 0 ? state.geoChapters[0].id : null;
+    let activeTodoSubtab = 'all';
+    let pushTimer = null;
+
+    function updateSyncUI(status, label) {
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncText');
+      const pullBtn = document.getElementById('forcePullBtn');
+      dot.className = 'sync-dot' + (status ? ' ' + status : '');
+      text.textContent = label;
+      pullBtn.style.display = syncConfig.token && syncConfig.gistId ? 'inline-block' : 'none';
+    }
+
+    function saveState(skipPush = false) {
+      state.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!skipPush && syncConfig.token && syncConfig.gistId) {
+        updateSyncUI('busy', 'Envoi...');
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(() => pushToGist(), 1500);
+      }
+    }
+
+    // --- SYNCHRONISATION AUTOMATIQUE GITHUB GIST ---
+    async function createGist(token) {
+      const res = await fetch('https://api.github.com/gists', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + token,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          description: 'Sauvegarde privée Espace Prépa',
+          public: false,
+          files: {
+            [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) }
+          }
+        })
+      });
+      if (!res.ok) throw new Error('Token invalide ou permission gist manquante');
+      const data = await res.json();
+      return data.id;
+    }
+
+    async function pushToGist() {
+      if (!syncConfig.token || !syncConfig.gistId) return;
+      try {
+        updateSyncUI('busy', 'Envoi...');
+        const res = await fetch(`https://api.github.com/gists/${syncConfig.gistId}`, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': 'Bearer ' + syncConfig.token,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            files: {
+              [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) }
+            }
+          })
+        });
+        if (!res.ok) throw new Error('Erreur envoi');
+        updateSyncUI('ok', 'Synchronisé');
+      } catch {
+        updateSyncUI('err', 'Erreur sync');
+      }
+    }
+
+    async function pullFromGist(forceOverwrite = false) {
+      if (!syncConfig.token || !syncConfig.gistId) return;
+      try {
+        updateSyncUI('busy', 'Vérif...');
+        const res = await fetch(`https://api.github.com/gists/${syncConfig.gistId}`, {
+          headers: {
+            'Authorization': 'Bearer ' + syncConfig.token,
+            'Accept': 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('Gist introuvable');
+        const data = await res.json();
+        const fileObj = data.files && data.files[GIST_FILENAME];
+        if (fileObj && fileObj.content) {
+          const remoteState = normalizeState(JSON.parse(fileObj.content));
+          if (forceOverwrite || remoteState.updatedAt > (state.updatedAt || 0)) {
+            state = remoteState;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            if (!state.tdSheets.some(s => s.id === activeTdId)) {
+              activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
+            }
+            if (!state.geoChapters.some(c => c.id === activeGeoId)) {
+              activeGeoId = state.geoChapters.length > 0 ? state.geoChapters[0].id : null;
+            }
+            renderAll();
+          } else if ((state.updatedAt || 0) > remoteState.updatedAt) {
+            await pushToGist();
+            return;
+          }
+        }
+        updateSyncUI('ok', 'Synchronisé');
+      } catch {
+        updateSyncUI('err', 'Erreur sync');
+      }
+    }
+
+    const syncModal = document.getElementById('syncModal');
+    document.getElementById('openSyncBtn').addEventListener('click', () => {
+      document.getElementById('syncTokenInput').value = syncConfig.token || '';
+      document.getElementById('syncGistIdInput').value = syncConfig.gistId || '';
+      document.getElementById('syncConfigMsg').textContent = syncConfig.gistId
+        ? `ID du Gist actif : ${syncConfig.gistId} (à copier sur ton autre appareil)`
+        : '';
+      syncModal.classList.add('open');
+    });
+
+    document.getElementById('closeSyncModalBtn').addEventListener('click', () => {
+      syncModal.classList.remove('open');
+    });
+
+    document.getElementById('disableSyncBtn').addEventListener('click', () => {
+      syncConfig = { token: '', gistId: '' };
+      localStorage.removeItem(SYNC_CONFIG_KEY);
+      updateSyncUI('', 'Synchro off');
+      syncModal.classList.remove('open');
+    });
+
+    document.getElementById('saveSyncBtn').addEventListener('click', async () => {
+      const token = document.getElementById('syncTokenInput').value.trim();
+      let gistId = document.getElementById('syncGistIdInput').value.trim();
+      const msgEl = document.getElementById('syncConfigMsg');
+
+      if (!token) {
+        msgEl.textContent = 'Colle ton token GitHub (ghp_...) d’abord.';
+        return;
+      }
+
+      try {
+        msgEl.textContent = 'Connexion à GitHub en cours...';
+        if (!gistId) {
+          gistId = await createGist(token);
+          syncConfig = { token, gistId };
+          localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+          document.getElementById('syncGistIdInput').value = gistId;
+          msgEl.textContent = `Connecté ! Copie cet ID pour ton téléphone : ${gistId}`;
+          updateSyncUI('ok', 'Synchronisé');
+        } else {
+          syncConfig = { token, gistId };
+          localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+          await pullFromGist(true);
+          msgEl.textContent = 'Appareil relié et données récupérées !';
+        }
+      } catch (err) {
+        msgEl.textContent = 'Erreur : ' + err.message;
+        updateSyncUI('err', 'Erreur sync');
+      }
+    });
+
+    document.getElementById('forcePullBtn').addEventListener('click', () => pullFromGist(true));
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && syncConfig.token && syncConfig.gistId) {
+        pullFromGist(false);
+      }
+    });
+
     function switchMainTab(tabName) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
@@ -1147,7 +1459,6 @@
       board.className = 'todo-board' + (activeTodoSubtab !== 'all' ? ' single-view' : '');
       board.innerHTML = '';
 
-      // 1. Carte Devoirs (synchronisée avec le calque Devoirs)
       if (activeTodoSubtab === 'all' || activeTodoSubtab === 'devoirs') {
         const hwCard = document.createElement('div');
         hwCard.className = 'todo-card';
@@ -1242,7 +1553,6 @@
         });
       }
 
-      // 2. Carte Chronologie journalière
       if (activeTodoSubtab === 'all' || activeTodoSubtab === 'chrono') {
         const totalMin = state.dailyChrono.reduce((acc, item) => acc + item.duration, 0);
         const doneMin = state.dailyChrono.filter(i => i.done).reduce((acc, item) => acc + item.duration, 0);
@@ -1325,7 +1635,6 @@
         });
       }
 
-      // 3. Carte To-Do classique (Révisions & Vie quotidienne)
       if (activeTodoSubtab === 'all' || activeTodoSubtab === 'classique') {
         const classicCard = document.createElement('div');
         classicCard.className = 'todo-card';
@@ -1391,7 +1700,6 @@
         });
       }
 
-      // 4. Carte Exos Maths à revoir (synchronisée avec les Tableaux TD)
       if (activeTodoSubtab === 'all' || activeTodoSubtab === 'revoir') {
         const reviewCard = document.createElement('div');
         reviewCard.className = 'todo-card';
@@ -1427,10 +1735,11 @@
               </div>
             `;
             box.querySelector('button').addEventListener('click', () => {
+              activeTableauxMode = 'maths';
               activeTdId = group.sheet.id;
               switchMainTab('tableaux');
-              renderTdSidebar();
-              renderTdMain();
+              renderTableauxSidebar();
+              renderTableauxMain();
             });
 
             group.exos.forEach(ex => {
@@ -1448,7 +1757,7 @@
                 ex.toReview = false;
                 saveState();
                 renderTodoBoard();
-                renderTdMain();
+                renderTableauxMain();
               });
               box.appendChild(item);
             });
@@ -1459,11 +1768,28 @@
       }
     }
 
-    // --- PARTIE 3 : TABLEAUX SUIVI TD MATHS ---
-    function renderTdSidebar() {
-      const list = document.getElementById('tdSheetList');
-      list.innerHTML = '';
+    // --- PARTIE 3 : TABLEAUX (TD MATHS & GÉOPOLITIQUE) ---
+    document.getElementById('modeMathsBtn').addEventListener('click', () => {
+      activeTableauxMode = 'maths';
+      renderTableauxSidebar();
+      renderTableauxMain();
+    });
 
+    document.getElementById('modeGeoBtn').addEventListener('click', () => {
+      activeTableauxMode = 'geo';
+      renderTableauxSidebar();
+      renderTableauxMain();
+    });
+
+    function renderTableauxSidebar() {
+      document.getElementById('modeMathsBtn').classList.toggle('active', activeTableauxMode === 'maths');
+      document.getElementById('modeGeoBtn').classList.toggle('active', activeTableauxMode === 'geo');
+      document.getElementById('mathsSidebarBlock').style.display = activeTableauxMode === 'maths' ? 'block' : 'none';
+      document.getElementById('geoSidebarBlock').style.display = activeTableauxMode === 'geo' ? 'block' : 'none';
+
+      // Liste Maths TD
+      const tdList = document.getElementById('tdSheetList');
+      tdList.innerHTML = '';
       state.tdSheets.forEach(sheet => {
         const doneCount = sheet.exercises.filter(e => ['skip', 'parfait', 'bien'].includes(e.status)).length;
         const total = sheet.exercises.length;
@@ -1478,8 +1804,8 @@
         item.addEventListener('click', (e) => {
           if (e.target.classList.contains('cal-del')) return;
           activeTdId = sheet.id;
-          renderTdSidebar();
-          renderTdMain();
+          renderTableauxSidebar();
+          renderTableauxMain();
         });
         item.querySelector('.cal-del').addEventListener('click', () => {
           if (confirm(`Supprimer « ${sheet.title} » ?`)) {
@@ -1488,12 +1814,46 @@
               activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
             }
             saveState();
-            renderTdSidebar();
-            renderTdMain();
+            renderTableauxSidebar();
+            renderTableauxMain();
             renderTodoBoard();
           }
         });
-        list.appendChild(item);
+        tdList.appendChild(item);
+      });
+
+      // Liste Chapitres Géopolitique
+      const geoList = document.getElementById('geoChapterList');
+      geoList.innerHTML = '';
+      state.geoChapters.forEach(ch => {
+        const learntCount = ch.items.filter(i => i.learnt).length;
+        const total = ch.items.length;
+        const item = document.createElement('div');
+        item.className = 'cal-item' + (ch.id === activeGeoId ? ' selected' : '');
+        item.innerHTML = `
+          <div style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500;">
+            ${ch.title} <span style="color:var(--muted); font-size:12px;">(${learntCount}/${total})</span>
+          </div>
+          <button class="cal-del" data-id="${ch.id}" title="Supprimer ce chapitre">×</button>
+        `;
+        item.addEventListener('click', (e) => {
+          if (e.target.classList.contains('cal-del')) return;
+          activeGeoId = ch.id;
+          renderTableauxSidebar();
+          renderTableauxMain();
+        });
+        item.querySelector('.cal-del').addEventListener('click', () => {
+          if (confirm(`Supprimer « ${ch.title} » ?`)) {
+            state.geoChapters = state.geoChapters.filter(c => c.id !== ch.id);
+            if (activeGeoId === ch.id) {
+              activeGeoId = state.geoChapters.length > 0 ? state.geoChapters[0].id : null;
+            }
+            saveState();
+            renderTableauxSidebar();
+            renderTableauxMain();
+          }
+        });
+        geoList.appendChild(item);
       });
     }
 
@@ -1515,18 +1875,46 @@
       activeTdId = newSheet.id;
       input.value = '';
       saveState();
-      renderTdSidebar();
-      renderTdMain();
+      renderTableauxSidebar();
+      renderTableauxMain();
     });
 
+    document.getElementById('newGeoForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('newGeoName');
+      const title = input.value.trim();
+      if (!title) return;
+      const newCh = {
+        id: 'geo_' + Date.now(),
+        title,
+        items: [
+          { id: 'gitem_' + Date.now() + '_1', topic: 'Cours — Partie 1', fichePct: 0, learnt: false, note: '' }
+        ]
+      };
+      state.geoChapters.push(newCh);
+      activeGeoId = newCh.id;
+      input.value = '';
+      saveState();
+      renderTableauxSidebar();
+      renderTableauxMain();
+    });
+
+    function renderTableauxMain() {
+      if (activeTableauxMode === 'geo') {
+        renderGeoMain();
+      } else {
+        renderTdMain();
+      }
+    }
+
     function renderTdMain() {
-      const container = document.getElementById('tdMainArea');
+      const container = document.getElementById('tableauxMainArea');
       const sheet = state.tdSheets.find(s => s.id === activeTdId);
 
       if (!sheet) {
         container.innerHTML = `
           <div class="placeholder-box">
-            <h3>Aucun tableau sélectionné</h3>
+            <h3>Aucun tableau TD sélectionné</h3>
             <p>Crée une nouvelle feuille de TD dans le menu à gauche pour suivre tes exercices.</p>
           </div>
         `;
@@ -1578,7 +1966,7 @@
       document.getElementById('activeTdTitleInput').addEventListener('input', (e) => {
         sheet.title = e.target.value;
         saveState();
-        renderTdSidebar();
+        renderTableauxSidebar();
         renderTodoBoard();
       });
 
@@ -1592,7 +1980,7 @@
           note: ''
         });
         saveState();
-        renderTdSidebar();
+        renderTableauxSidebar();
         renderTdMain();
       });
 
@@ -1610,7 +1998,7 @@
           });
         }
         saveState();
-        renderTdSidebar();
+        renderTableauxSidebar();
         renderTdMain();
       });
 
@@ -1647,7 +2035,7 @@
         tr.querySelector('.status-select').addEventListener('change', (e) => {
           exo.status = e.target.value;
           saveState();
-          renderTdSidebar();
+          renderTableauxSidebar();
           renderTdMain();
           renderTodoBoard();
         });
@@ -1668,7 +2056,7 @@
         tr.querySelector('.cal-del').addEventListener('click', () => {
           sheet.exercises = sheet.exercises.filter(item => item.id !== exo.id);
           saveState();
-          renderTdSidebar();
+          renderTableauxSidebar();
           renderTdMain();
           renderTodoBoard();
         });
@@ -1677,7 +2065,144 @@
       });
     }
 
-    // Sauvegarde et restauration JSON
+    function renderGeoMain() {
+      const container = document.getElementById('tableauxMainArea');
+      const chapter = state.geoChapters.find(c => c.id === activeGeoId);
+
+      if (!chapter) {
+        container.innerHTML = `
+          <div class="placeholder-box">
+            <h3>Aucun chapitre de Géopolitique sélectionné</h3>
+            <p>Crée un chapitre dans le menu à gauche pour suivre tes fiches et l'apprentissage de ton cours.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const avgFiche = chapter.items.length > 0
+        ? Math.round(chapter.items.reduce((acc, i) => acc + (Number(i.fichePct) || 0), 0) / chapter.items.length)
+        : 0;
+      const learntCount = chapter.items.filter(i => i.learnt).length;
+
+      container.innerHTML = `
+        <div class="cal-toolbar">
+          <input type="text" id="activeGeoTitleInput" value="${chapter.title}" style="max-width:360px; font-weight:700; font-size:15px;" />
+          <div class="cal-toolbar-btns">
+            <button class="btn btn-primary" id="addSingleGeoItemBtn">+ Ajouter une partie / notion</button>
+          </div>
+        </div>
+        <div class="td-content">
+          <div class="td-stats">
+            <span class="stat-badge" style="background:#eff6ff; border-color:#93c5fd;">Moyenne fiché : ${avgFiche} %</span>
+            <span class="stat-badge" style="background:#dcfce7; border-color:#86efac;">Appris : ${learntCount} / ${chapter.items.length}</span>
+          </div>
+
+          <table class="td-table">
+            <thead>
+              <tr>
+                <th style="width:240px">Cours / Partie / Notion</th>
+                <th style="width:140px">Fiché (%)</th>
+                <th style="width:145px">Appris</th>
+                <th>Petite note / Remarque</th>
+                <th style="width:42px"></th>
+              </tr>
+            </thead>
+            <tbody id="geoTableBody"></tbody>
+          </table>
+        </div>
+      `;
+
+      document.getElementById('activeGeoTitleInput').addEventListener('input', (e) => {
+        chapter.title = e.target.value;
+        saveState();
+        renderTableauxSidebar();
+      });
+
+      document.getElementById('addSingleGeoItemBtn').addEventListener('click', () => {
+        const nextIdx = chapter.items.length + 1;
+        chapter.items.push({
+          id: 'gitem_' + Date.now(),
+          topic: 'Cours — Partie ' + nextIdx,
+          fichePct: 0,
+          learnt: false,
+          note: ''
+        });
+        saveState();
+        renderTableauxSidebar();
+        renderGeoMain();
+      });
+
+      const tbody = document.getElementById('geoTableBody');
+      chapter.items.forEach(item => {
+        const tr = document.createElement('tr');
+        if (item.learnt) {
+          tr.className = 'geo-learnt';
+        } else if (item.fichePct === 100) {
+          tr.className = 'geo-ficha100';
+        } else if (item.fichePct > 0) {
+          tr.className = 'geo-progress';
+        } else {
+          tr.className = 'geo-none';
+        }
+
+        tr.innerHTML = `
+          <td>
+            <input type="text" class="exo-name-input" value="${item.topic}" placeholder="Ex: Cours partie 1, Notion..." />
+          </td>
+          <td>
+            <select class="status-select geo-fiche-select">
+              ${FICHE_PERCENTAGES.map(pct => `<option value="${pct}" ${Number(item.fichePct) === pct ? 'selected' : ''}>${pct} % fiché</option>`).join('')}
+            </select>
+          </td>
+          <td>
+            <div class="learnt-cell">
+              <input type="checkbox" class="geo-learnt-checkbox" ${item.learnt ? 'checked' : ''} />
+              <span style="font-size:12px; font-weight:600;">${item.learnt ? 'Appris' : 'À apprendre'}</span>
+            </div>
+          </td>
+          <td>
+            <input type="text" class="exo-note-input" value="${item.note}" placeholder="Notions clés, dates, auteurs, remarque..." />
+          </td>
+          <td style="text-align:center">
+            <button class="cal-del" title="Supprimer cette ligne">×</button>
+          </td>
+        `;
+
+        tr.querySelector('.exo-name-input').addEventListener('input', (e) => {
+          item.topic = e.target.value;
+          saveState();
+        });
+
+        tr.querySelector('.geo-fiche-select').addEventListener('change', (e) => {
+          item.fichePct = Number(e.target.value);
+          saveState();
+          renderGeoMain();
+        });
+
+        tr.querySelector('.geo-learnt-checkbox').addEventListener('change', (e) => {
+          item.learnt = e.target.checked;
+          saveState();
+          renderTableauxSidebar();
+          renderGeoMain();
+        });
+
+        tr.querySelector('.exo-note-input').addEventListener('input', (e) => {
+          item.note = e.target.value;
+          saveState();
+        });
+
+        tr.querySelector('.cal-del').addEventListener('click', () => {
+          chapter.items = chapter.items.filter(i => i.id !== item.id);
+          saveState();
+          renderTableauxSidebar();
+          renderGeoMain();
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Export et Import manuel JSON
     document.getElementById('exportBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -1696,17 +2221,12 @@
       const reader = new FileReader();
       reader.onload = (ev) => {
         try {
-          const parsed = JSON.parse(ev.target.result);
-          if (parsed.calendars && parsed.events) {
-            state = parsed;
-            activeTdId = state.tdSheets && state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
-            saveState();
-            renderCalendars();
-            renderGrid();
-            renderTodoBoard();
-            renderTdSidebar();
-            renderTdMain();
-          }
+          const parsed = normalizeState(JSON.parse(ev.target.result));
+          state = parsed;
+          activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
+          activeGeoId = state.geoChapters.length > 0 ? state.geoChapters[0].id : null;
+          saveState();
+          renderAll();
         } catch {
           alert('Fichier de sauvegarde invalide.');
         }
@@ -1714,12 +2234,21 @@
       reader.readAsText(file);
     });
 
+    function renderAll() {
+      renderCalendars();
+      renderGrid();
+      renderTodoBoard();
+      renderTableauxSidebar();
+      renderTableauxMain();
+    }
+
     // Initialisation
-    renderCalendars();
-    renderGrid();
-    renderTodoBoard();
-    renderTdSidebar();
-    renderTdMain();
+    renderAll();
+    if (syncConfig.token && syncConfig.gistId) {
+      pullFromGist(false);
+    } else {
+      updateSyncUI('', 'Synchro off');
+    }
   </script>
 </body>
 </html>
