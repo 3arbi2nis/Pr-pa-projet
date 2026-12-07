@@ -286,7 +286,6 @@
       display: flex;
       gap: 8px;
       align-items: center;
-      flex-wrap: wrap;
     }
     .grid-scroll {
       flex: 1;
@@ -628,10 +627,10 @@
     }
     .exo-name-input {
       font-weight: 600;
-      background: rgba(255,255,255,0.85);
+      background: rgba(255,255,255,0.8);
     }
     .exo-note-input {
-      background: rgba(255,255,255,0.85);
+      background: rgba(255,255,255,0.8);
     }
     .review-check-cell {
       text-align: center;
@@ -821,7 +820,7 @@
           <h2>Mes chapitres Géopo</h2>
           <div class="cal-list" id="geoChapterList"></div>
           <form class="new-cal-form" id="newGeoForm">
-            <input type="text" id="newGeoName" placeholder="Ex: Chapitre 4 — Asie..." required />
+            <input type="text" id="newGeoName" placeholder="Ex: Chapitre 2 — Puissance & mers" required />
             <button type="submit" class="btn">+ Nouveau chapitre</button>
           </form>
         </div>
@@ -942,49 +941,11 @@
 
     const defaultGeoChapters = [
       {
-        id: 'geo_ameriques',
-        title: 'Amériques',
+        id: 'geo_1',
+        title: 'Chapitre 1 — Géopolitique',
         items: [
-          { id: 'am_1', topic: 'Cours 1 — Introduction à la puissance des États-Unis', fichePct: 0, learnt: false, note: '' },
-          { id: 'am_1b', topic: "Cours 1' — Introduction", fichePct: 0, learnt: false, note: '' },
-          { id: 'am_2', topic: 'Cours 2 — La puissance américaine dans un monde multipolaire', fichePct: 0, learnt: false, note: '' },
-          { id: 'am_3', topic: 'Cours 3 — La puissance américaine dans un monde multipolaire (2016-2024 Trump et Biden)', fichePct: 0, learnt: false, note: '' },
-          { id: 'am_4', topic: 'Cours 4 — Mutation de la puissance américaine (2025-2029) 1ère partie', fichePct: 0, learnt: false, note: '' },
-          { id: 'am_5', topic: 'Cours 5 — Mutation de la puissance américaine (2025-2029) 2ème partie', fichePct: 0, learnt: false, note: '' },
-          { id: 'am_6', topic: 'Cours 6 — Mutation de la puissance américaine (2025-2029) 3ème partie', fichePct: 0, learnt: false, note: '' },
-          { id: 'am_7', topic: "Cours 7 — Les États-Unis, la Chine et l'Asie", fichePct: 0, learnt: false, note: '' },
-          { id: 'am_8', topic: "Cours 8 — Les États-Unis, l'Europe et la Russie", fichePct: 0, learnt: false, note: '' },
-          { id: 'am_9', topic: 'Cours 9 — Immigration et société aux États-Unis', fichePct: 0, learnt: false, note: '' },
-          { id: 'am_10', topic: "Cours 10 — Le libéralisme américain, le rôle de l'État", fichePct: 0, learnt: false, note: '' },
-          { id: 'am_11', topic: 'Cours 11 — La puissance entrepreneuriale', fichePct: 0, learnt: false, note: '' },
-          { id: 'am_12', topic: 'Cours 12 — Démocratie et puissance', fichePct: 0, learnt: false, note: '' },
-          { id: 'am_13', topic: 'Cours 13 — Développement durable', fichePct: 0, learnt: false, note: '' }
-        ]
-      },
-      {
-        id: 'geo_aml',
-        title: 'Amérique Latine (AML)',
-        items: [
-          { id: 'aml_1', topic: 'Cours 1 — Héritage colonial', fichePct: 0, learnt: false, note: '' },
-          { id: 'aml_2', topic: "Cours 2 — Développement d'un continent extraverti et dépendant", fichePct: 0, learnt: false, note: '' },
-          { id: 'aml_3', topic: 'Cours 3 — Sociétés et démocratie 2026', fichePct: 0, learnt: false, note: '' },
-          { id: 'aml_4', topic: 'Cours 4 — Brésil puissance émergente', fichePct: 0, learnt: false, note: '' },
-          { id: 'aml_5', topic: 'Cours 5 — AML désintégration régionale', fichePct: 0, learnt: false, note: '' }
-        ]
-      },
-      {
-        id: 'geo_europe',
-        title: 'Europe',
-        items: [
-          { id: 'eu_1', topic: "Cours 1 — Les défis de l'intégration européenne au XXIème siècle", fichePct: 0, learnt: false, note: '' },
-          { id: 'eu_2', topic: "Cours 2 — L'Union européenne et la démocratie", fichePct: 0, learnt: false, note: '' },
-          { id: 'eu_3', topic: "Cours 3 — La crise de l'européisme", fichePct: 0, learnt: false, note: '' },
-          { id: 'eu_4', topic: "Cours 4 — L'Europe face aux migrations 2026 (1ère partie)", fichePct: 0, learnt: false, note: '' },
-          { id: 'eu_5', topic: "Cours 5 — L'Europe face aux migrations 2026 (2ème partie)", fichePct: 0, learnt: false, note: '' },
-          { id: 'eu_6', topic: 'Cours 6 — Frontières et fractures en Europe 2026', fichePct: 0, learnt: false, note: '' },
-          { id: 'eu_7', topic: 'Cours 7 — La centralité dans la construction communautaire 2026', fichePct: 0, learnt: false, note: '' },
-          { id: 'eu_8', topic: 'Cours 8 — Russie-Ukraine : les origines du conflit', fichePct: 0, learnt: false, note: '' },
-          { id: 'eu_9', topic: 'Cours 9 — La guerre en Ukraine', fichePct: 0, learnt: false, note: '' }
+          { id: 'gitem_1', topic: 'Partie I — Cours (notions & enjeux)', fichePct: 100, learnt: false, note: 'Tout ce qui a été fait en cours est fiché (100%)' },
+          { id: 'gitem_2', topic: 'Partie II — Cours (acteurs & espaces)', fichePct: 40, learnt: false, note: 'Suite du cours en attente avec le prof' }
         ]
       }
     ];
@@ -1042,9 +1003,7 @@
           if (typeof ex.toReview === 'undefined') ex.toReview = false;
         });
       });
-      if (!s.geoChapters || s.geoChapters.length === 0) {
-        s.geoChapters = JSON.parse(JSON.stringify(defaultGeoChapters));
-      }
+      if (!s.geoChapters) s.geoChapters = JSON.parse(JSON.stringify(defaultGeoChapters));
       s.geoChapters.forEach(ch => {
         if (!Array.isArray(ch.items)) ch.items = [];
         ch.items.forEach(it => {
@@ -1929,7 +1888,7 @@
         id: 'geo_' + Date.now(),
         title,
         items: [
-          { id: 'gitem_' + Date.now() + '_1', topic: 'Cours 1 — ', fichePct: 0, learnt: false, note: '' }
+          { id: 'gitem_' + Date.now() + '_1', topic: 'Cours — Partie 1', fichePct: 0, learnt: false, note: '' }
         ]
       };
       state.geoChapters.push(newCh);
@@ -2114,7 +2073,7 @@
         container.innerHTML = `
           <div class="placeholder-box">
             <h3>Aucun chapitre de Géopolitique sélectionné</h3>
-            <p>Crée un chapitre dans le menu à gauche ou recharge les chapitres de base.</p>
+            <p>Crée un chapitre dans le menu à gauche pour suivre tes fiches et l'apprentissage de ton cours.</p>
           </div>
         `;
         return;
@@ -2127,10 +2086,9 @@
 
       container.innerHTML = `
         <div class="cal-toolbar">
-          <input type="text" id="activeGeoTitleInput" value="${chapter.title.replace(/"/g, '&quot;')}" style="max-width:340px; font-weight:700; font-size:15px;" />
+          <input type="text" id="activeGeoTitleInput" value="${chapter.title}" style="max-width:360px; font-weight:700; font-size:15px;" />
           <div class="cal-toolbar-btns">
-            <button class="btn" id="resetGeoChaptersBtn" title="Charger les chapitres Amériques, AML et Europe">Réinitialiser les chapitres Géopo</button>
-            <button class="btn btn-primary" id="addSingleGeoItemBtn">+ Ajouter un cours</button>
+            <button class="btn btn-primary" id="addSingleGeoItemBtn">+ Ajouter une partie / notion</button>
           </div>
         </div>
         <div class="td-content">
@@ -2142,9 +2100,9 @@
           <table class="td-table">
             <thead>
               <tr>
-                <th style="width:360px">Cours</th>
-                <th style="width:135px">Fiché (%)</th>
-                <th style="width:135px">Appris</th>
+                <th style="width:240px">Cours / Partie / Notion</th>
+                <th style="width:140px">Fiché (%)</th>
+                <th style="width:145px">Appris</th>
                 <th>Petite note / Remarque</th>
                 <th style="width:42px"></th>
               </tr>
@@ -2153,16 +2111,6 @@
           </table>
         </div>
       `;
-
-      document.getElementById('resetGeoChaptersBtn').addEventListener('click', () => {
-        if (confirm('Recharger les chapitres Amériques, Amérique Latine (AML) et Europe avec tous leurs cours ?')) {
-          state.geoChapters = JSON.parse(JSON.stringify(defaultGeoChapters));
-          activeGeoId = state.geoChapters[0].id;
-          saveState();
-          renderTableauxSidebar();
-          renderGeoMain();
-        }
-      });
 
       document.getElementById('activeGeoTitleInput').addEventListener('input', (e) => {
         chapter.title = e.target.value;
@@ -2174,7 +2122,7 @@
         const nextIdx = chapter.items.length + 1;
         chapter.items.push({
           id: 'gitem_' + Date.now(),
-          topic: 'Cours ' + nextIdx + ' — ',
+          topic: 'Cours — Partie ' + nextIdx,
           fichePct: 0,
           learnt: false,
           note: ''
@@ -2197,12 +2145,9 @@
           tr.className = 'geo-none';
         }
 
-        const safeTopic = item.topic.replace(/"/g, '&quot;');
-        const safeNote = (item.note || '').replace(/"/g, '&quot;');
-
         tr.innerHTML = `
           <td>
-            <input type="text" class="exo-name-input" value="${safeTopic}" placeholder="Intitulé du cours..." />
+            <input type="text" class="exo-name-input" value="${item.topic}" placeholder="Ex: Cours partie 1, Notion..." />
           </td>
           <td>
             <select class="status-select geo-fiche-select">
@@ -2216,7 +2161,7 @@
             </div>
           </td>
           <td>
-            <input type="text" class="exo-note-input" value="${safeNote}" placeholder="Notions clés, dates, auteurs, remarque..." />
+            <input type="text" class="exo-note-input" value="${item.note}" placeholder="Notions clés, dates, auteurs, remarque..." />
           </td>
           <td style="text-align:center">
             <button class="cal-del" title="Supprimer cette ligne">×</button>
