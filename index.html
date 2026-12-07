@@ -143,13 +143,13 @@
 
     /* Barre latérale commune */
     .sidebar {
-      width: 270px;
+      width: 260px;
       background: var(--surface);
       border-right: 1px solid var(--border);
       padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 20px;
       overflow-y: auto;
       flex-shrink: 0;
     }
@@ -160,31 +160,6 @@
       color: var(--muted);
       margin-bottom: 10px;
     }
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-    .mode-btn {
-      border: none;
-      background: transparent;
-      padding: 6px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .mode-btn.active {
-      background: var(--surface);
-      color: var(--accent);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
-    }
-
     .cal-list {
       display: flex;
       flex-direction: column;
@@ -240,7 +215,7 @@
       display: flex;
       gap: 6px;
     }
-    input[type="text"], input[type="password"], input[type="number"], select, input[type="time"] {
+    input[type="text"], input[type="password"], input[type="number"], input[type="date"], select, input[type="time"] {
       width: 100%;
       padding: 6px 9px;
       border: 1px solid var(--border);
@@ -260,7 +235,7 @@
       flex-shrink: 0;
     }
 
-    /* Grille horaire */
+    /* Barre d'outils Calendrier (Navigation + Vues) */
     .calendar-wrapper, .td-wrapper, .todo-wrapper {
       flex: 1;
       display: flex;
@@ -278,15 +253,41 @@
       background: var(--surface);
       flex-wrap: wrap;
     }
-    .cal-hint {
-      color: var(--muted);
-      font-size: 13px;
-    }
-    .cal-toolbar-btns {
+    .cal-nav-group {
       display: flex;
-      gap: 8px;
       align-items: center;
+      gap: 6px;
     }
+    .cal-current-label {
+      font-weight: 700;
+      font-size: 15px;
+      min-width: 170px;
+      text-transform: capitalize;
+    }
+    .view-switcher {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+    .view-btn {
+      background: none;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .view-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    /* Grilles Jour & Semaine */
     .grid-scroll {
       flex: 1;
       overflow-y: auto;
@@ -294,28 +295,36 @@
     }
     .grid-header {
       display: grid;
-      grid-template-columns: 56px repeat(6, 1fr);
       border-bottom: 1px solid var(--border);
       background: var(--bg);
       position: sticky;
       top: 0;
       z-index: 10;
     }
+    .grid-header.week-cols { grid-template-columns: 56px repeat(7, 1fr); }
+    .grid-header.day-cols { grid-template-columns: 56px 1fr; }
+
     .grid-header div {
-      padding: 8px;
+      padding: 8px 4px;
       text-align: center;
       font-weight: 600;
-      font-size: 13px;
+      font-size: 12px;
       border-left: 1px solid var(--border);
     }
     .grid-header div:first-child { border-left: none; }
+    .grid-header div.today-col-header {
+      background: #eff6ff;
+      color: var(--accent);
+    }
 
     .grid-body {
       display: grid;
-      grid-template-columns: 56px repeat(6, 1fr);
       position: relative;
       height: calc(14 * var(--hour-height));
     }
+    .grid-body.week-cols { grid-template-columns: 56px repeat(7, 1fr); }
+    .grid-body.day-cols { grid-template-columns: 56px 1fr; }
+
     .time-col {
       display: flex;
       flex-direction: column;
@@ -335,6 +344,9 @@
       background-size: 100% var(--hour-height);
       cursor: cell;
     }
+    .day-col.today-col {
+      background-color: #fafcff;
+    }
 
     /* Événement sur la grille */
     .event-block {
@@ -352,6 +364,101 @@
     .event-block:hover { filter: brightness(0.95); z-index: 5; }
     .event-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .event-meta { font-size: 11px; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Vue Mois */
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-auto-rows: minmax(105px, 1fr);
+      flex: 1;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+    }
+    .month-day-header {
+      background: var(--bg);
+      padding: 8px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .month-cell {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      cursor: pointer;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .month-cell:hover { background: #f8fafc; }
+    .month-cell.other-month { background: var(--bg); opacity: 0.55; }
+    .month-cell.today-cell { background: #eff6ff; }
+    .month-cell-num {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .month-pill {
+      font-size: 11px;
+      color: #fff;
+      padding: 2px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Vue Année */
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .mini-month {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: var(--surface);
+    }
+    .mini-month-title {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 8px;
+      text-transform: capitalize;
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .mini-month-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+      font-size: 11px;
+    }
+    .mini-day-lbl { color: var(--muted); font-weight: 600; }
+    .mini-day {
+      padding: 3px 0;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .mini-day:hover { background: var(--bg); }
+    .mini-day.today-mini {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+    .mini-day.has-dated {
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: #d97706;
+    }
 
     /* Sous-onglets To-Do List */
     .subtabs-bar {
@@ -378,10 +485,7 @@
       white-space: nowrap;
       transition: all 0.15s;
     }
-    .subtab-btn:hover {
-      color: var(--text);
-      border-color: #cbd5e1;
-    }
+    .subtab-btn:hover { color: var(--text); border-color: #cbd5e1; }
     .subtab-btn.active {
       background: var(--accent);
       border-color: var(--accent);
@@ -430,14 +534,8 @@
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
     }
-    .todo-card-header h3 {
-      font-size: 15px;
-      font-weight: 700;
-    }
-    .todo-subtitle {
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .todo-card-header h3 { font-size: 15px; font-weight: 700; }
+    .todo-subtitle { font-size: 12px; color: var(--muted); }
     .todo-form {
       display: flex;
       gap: 6px;
@@ -457,23 +555,15 @@
       border-radius: 6px;
       background: var(--bg);
     }
-    .todo-row.done-row {
-      opacity: 0.6;
-    }
-    .todo-row.done-row .todo-text {
-      text-decoration: line-through;
-    }
+    .todo-row.done-row { opacity: 0.6; }
+    .todo-row.done-row .todo-text { text-decoration: line-through; }
     .todo-row input[type="checkbox"] {
       width: 16px;
       height: 16px;
       cursor: pointer;
       flex-shrink: 0;
     }
-    .todo-text {
-      flex: 1;
-      font-weight: 500;
-      font-size: 13px;
-    }
+    .todo-text { flex: 1; font-weight: 500; font-size: 13px; }
     .badge-tag {
       font-size: 11px;
       font-weight: 600;
@@ -483,14 +573,8 @@
       color: #334155;
       white-space: nowrap;
     }
-    .badge-amber {
-      background: #fef3c7;
-      color: #b45309;
-    }
-    .badge-blue {
-      background: #dbeafe;
-      color: #1d4ed8;
-    }
+    .badge-amber { background: #fef3c7; color: #b45309; }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
 
     /* Chronologie journalière */
     .chrono-list {
@@ -522,15 +606,9 @@
       background: var(--accent);
       border: 2px solid var(--surface);
     }
-    .chrono-item.done-row::before {
-      background: #10b981;
-    }
-    .chrono-item.done-row {
-      opacity: 0.6;
-    }
-    .chrono-item.done-row .todo-text {
-      text-decoration: line-through;
-    }
+    .chrono-item.done-row::before { background: #10b981; }
+    .chrono-item.done-row { opacity: 0.6; }
+    .chrono-item.done-row .todo-text { text-decoration: line-through; }
 
     /* Bloc Exos à revoir par TD */
     .review-td-group {
@@ -562,7 +640,7 @@
       font-size: 12px;
     }
 
-    /* Onglet Tableaux TD Maths & Géopolitique */
+    /* Onglet Tableaux TD Maths */
     .td-content {
       flex: 1;
       overflow-y: auto;
@@ -605,7 +683,7 @@
       vertical-align: middle;
     }
 
-    /* 8 nuances de maîtrise Maths */
+    /* 8 nuances de maîtrise */
     tr.status-todo { background-color: #ffffff; }
     tr.status-skip { background-color: #ecfdf5; }
     tr.status-parfait { background-color: #dcfce7; }
@@ -615,43 +693,15 @@
     tr.status-dur { background-color: #ffedd5; }
     tr.status-extdur { background-color: #fee2e2; }
 
-    /* Couleurs d'avancement Géopolitique */
-    tr.geo-learnt { background-color: #dcfce7; }
-    tr.geo-ficha100 { background-color: #eff6ff; }
-    tr.geo-progress { background-color: #fefce8; }
-    tr.geo-none { background-color: #ffffff; }
-
-    .status-select {
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .exo-name-input {
-      font-weight: 600;
-      background: rgba(255,255,255,0.8);
-    }
-    .exo-note-input {
-      background: rgba(255,255,255,0.8);
-    }
-    .review-check-cell {
-      text-align: center;
-    }
+    .status-select { font-weight: 600; cursor: pointer; }
+    .exo-name-input { font-weight: 600; background: rgba(255,255,255,0.8); }
+    .exo-note-input { background: rgba(255,255,255,0.8); }
+    .review-check-cell { text-align: center; }
     .review-check-cell input[type="checkbox"] {
       width: 17px;
       height: 17px;
       cursor: pointer;
       accent-color: #dc2626;
-    }
-    .learnt-cell {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .learnt-cell input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      cursor: pointer;
-      accent-color: #16a34a;
-      flex-shrink: 0;
     }
     .batch-add-bar {
       display: flex;
@@ -726,7 +776,7 @@
       .tab-panel.active { flex-direction: column; overflow-y: auto; }
       .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 12px; }
       .grid-scroll { overflow-x: auto; }
-      .grid-header, .grid-body { min-width: 680px; }
+      .grid-header.week-cols, .grid-body.week-cols { min-width: 720px; }
     }
   </style>
 </head>
@@ -752,7 +802,7 @@
   </header>
 
   <main>
-    <!-- ONGLET 1 : CALENDRIER -->
+    <!-- ONGLET 1 : VRAI CALENDRIER DYNAMIQUE -->
     <section id="tab-calendrier" class="tab-panel active">
       <aside class="sidebar">
         <div>
@@ -770,24 +820,27 @@
 
       <div class="calendar-wrapper">
         <div class="cal-toolbar">
-          <span class="cal-hint">Cliquez sur une case pour ajouter un créneau, ou sur un bloc pour le modifier.</span>
+          <div class="cal-nav-group">
+            <button class="btn btn-sm" id="prevPeriodBtn" title="Précédent">‹</button>
+            <button class="btn btn-sm" id="todayBtn">Aujourd'hui</button>
+            <button class="btn btn-sm" id="nextPeriodBtn" title="Suivant">›</button>
+            <span class="cal-current-label" id="calCurrentLabel"></span>
+          </div>
+
+          <div class="view-switcher">
+            <button class="view-btn" data-view="day">Jour</button>
+            <button class="view-btn active" data-view="week">Semaine</button>
+            <button class="view-btn" data-view="month">Mois</button>
+            <button class="view-btn" data-view="year">Année</button>
+          </div>
+
           <div class="cal-toolbar-btns">
-            <button class="btn" id="resetEdtBtn" title="Recharger les cours officiels de base">Réinitialiser les cours</button>
-            <button class="btn btn-primary" id="openNewEventBtn">+ Ajouter un créneau</button>
+            <button class="btn btn-sm" id="resetEdtBtn" title="Recharger les cours officiels de base">Réinit. cours</button>
+            <button class="btn btn-sm btn-primary" id="openNewEventBtn">+ Créneau</button>
           </div>
         </div>
-        <div class="grid-scroll">
-          <div class="grid-header">
-            <div>Heure</div>
-            <div>Lundi</div>
-            <div>Mardi</div>
-            <div>Mercredi</div>
-            <div>Jeudi</div>
-            <div>Vendredi</div>
-            <div>Samedi</div>
-          </div>
-          <div class="grid-body" id="gridBody"></div>
-        </div>
+
+        <div id="calendarViewContainer" style="flex:1; display:flex; flex-direction:column; overflow:hidden;"></div>
       </div>
     </section>
 
@@ -799,15 +852,10 @@
       </div>
     </section>
 
-    <!-- ONGLET 3 : TABLEAUX (TD MATHS & GÉOPOLITIQUE) -->
+    <!-- ONGLET 3 : TABLEAUX (SUIVI TD MATHS) -->
     <section id="tab-tableaux" class="tab-panel">
       <aside class="sidebar">
-        <div class="mode-switch">
-          <button type="button" class="mode-btn active" id="modeMathsBtn">Maths (TD)</button>
-          <button type="button" class="mode-btn" id="modeGeoBtn">Géopolitique</button>
-        </div>
-
-        <div id="mathsSidebarBlock">
+        <div>
           <h2>Mes feuilles de TD</h2>
           <div class="cal-list" id="tdSheetList"></div>
           <form class="new-cal-form" id="newTdForm">
@@ -815,18 +863,9 @@
             <button type="submit" class="btn">+ Nouveau tableau TD</button>
           </form>
         </div>
-
-        <div id="geoSidebarBlock" style="display:none;">
-          <h2>Mes chapitres Géopo</h2>
-          <div class="cal-list" id="geoChapterList"></div>
-          <form class="new-cal-form" id="newGeoForm">
-            <input type="text" id="newGeoName" placeholder="Ex: Chapitre 2 — Puissance & mers" required />
-            <button type="submit" class="btn">+ Nouveau chapitre</button>
-          </form>
-        </div>
       </aside>
 
-      <div class="td-wrapper" id="tableauxMainArea"></div>
+      <div class="td-wrapper" id="tdMainArea"></div>
     </section>
   </main>
 
@@ -844,7 +883,18 @@
         <select id="eventCalendar"></select>
       </div>
       <div class="form-group">
-        <label>Jour</label>
+        <label>Type de planification</label>
+        <select id="eventRecurrence">
+          <option value="dated">Date précise (uniquement ce jour)</option>
+          <option value="weekly">Répéter chaque semaine (emploi du temps)</option>
+        </select>
+      </div>
+      <div class="form-group" id="eventDateGroup">
+        <label>Date</label>
+        <input type="date" id="eventDate" />
+      </div>
+      <div class="form-group" id="eventDayGroup" style="display:none">
+        <label>Jour de la semaine</label>
         <select id="eventDay">
           <option value="0">Lundi</option>
           <option value="1">Mardi</option>
@@ -852,6 +902,7 @@
           <option value="3">Jeudi</option>
           <option value="4">Vendredi</option>
           <option value="5">Samedi</option>
+          <option value="6">Dimanche</option>
         </select>
       </div>
       <div class="form-row">
@@ -911,7 +962,8 @@
     const START_HOUR = 8;
     const END_HOUR = 22;
     const HOUR_HEIGHT = 48;
-    const DAYS_NAMES = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+    const DAYS_NAMES = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+    const DAYS_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 
     const STATUS_OPTIONS = [
       { value: 'todo', label: '⚪ À faire' },
@@ -924,8 +976,6 @@
       { value: 'extdur', label: '🔴 Extrêmement dur' }
     ];
 
-    const FICHE_PERCENTAGES = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
-
     const defaultTdSheets = [
       {
         id: 'td_1',
@@ -935,17 +985,6 @@
           { id: 'ex_2', num: 'Exercice 2', status: 'indic', toReview: true, note: 'Revoir la condition de liberté d’une famille' },
           { id: 'ex_3', num: 'Exercice 3', status: 'extdur', toReview: true, note: 'Bloqué sur la question 2b' },
           { id: 'ex_4', num: 'Exercice 4', status: 'todo', toReview: false, note: '' }
-        ]
-      }
-    ];
-
-    const defaultGeoChapters = [
-      {
-        id: 'geo_1',
-        title: 'Chapitre 1 — Géopolitique',
-        items: [
-          { id: 'gitem_1', topic: 'Partie I — Cours (notions & enjeux)', fichePct: 100, learnt: false, note: 'Tout ce qui a été fait en cours est fiché (100%)' },
-          { id: 'gitem_2', topic: 'Partie II — Cours (acteurs & espaces)', fichePct: 40, learnt: false, note: 'Suite du cours en attente avec le prof' }
         ]
       }
     ];
@@ -977,7 +1016,6 @@
         { id: 'ev_v4', calendarId: 'cal_cours', day: 4, start: '16:05', end: '18:00', title: 'Maths Informatique', note: 'Salle C007' }
       ],
       tdSheets: defaultTdSheets,
-      geoChapters: defaultGeoChapters,
       homeworkTodos: [],
       dailyChrono: [
         { id: 'ch_1', title: 'Anki Maths (définitions & théorèmes)', duration: 30, done: false },
@@ -985,6 +1023,44 @@
       ],
       classicTodos: []
     };
+
+    // Utilitaires de dates locales (YYYY-MM-DD)
+    function toDateStr(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseDateStr(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getMonday(d) {
+      const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const jsDay = copy.getDay(); // 0 = Dimanche, 1 = Lundi...
+      const diff = jsDay === 0 ? -6 : 1 - jsDay;
+      copy.setDate(copy.getDate() + diff);
+      return copy;
+    }
+
+    function getMondayIndex(d) {
+      const jsDay = d.getDay();
+      return jsDay === 0 ? 6 : jsDay - 1; // 0 = Lundi .. 6 = Dimanche
+    }
+
+    function addDays(d, n) {
+      const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      copy.setDate(copy.getDate() + n);
+      return copy;
+    }
+
+    function formatShortDateFr(dateStr) {
+      if (!dateStr) return '';
+      const d = parseDateStr(dateStr);
+      return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+    }
 
     function normalizeState(raw) {
       const s = raw || JSON.parse(JSON.stringify(defaultData));
@@ -1003,15 +1079,6 @@
           if (typeof ex.toReview === 'undefined') ex.toReview = false;
         });
       });
-      if (!s.geoChapters) s.geoChapters = JSON.parse(JSON.stringify(defaultGeoChapters));
-      s.geoChapters.forEach(ch => {
-        if (!Array.isArray(ch.items)) ch.items = [];
-        ch.items.forEach(it => {
-          it.fichePct = Math.min(100, Math.max(0, Math.round((Number(it.fichePct) || 0) / 10) * 10));
-          it.learnt = Boolean(it.learnt);
-          if (typeof it.note === 'undefined') it.note = '';
-        });
-      });
       if (!s.homeworkTodos) s.homeworkTodos = [];
       if (!s.dailyChrono) s.dailyChrono = JSON.parse(JSON.stringify(defaultData.dailyChrono));
       if (!s.classicTodos) s.classicTodos = [];
@@ -1020,10 +1087,10 @@
 
     let state = normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)));
     let syncConfig = JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY)) || { token: '', gistId: '' };
-    let activeTableauxMode = 'maths'; // 'maths' | 'geo'
     let activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
-    let activeGeoId = state.geoChapters.length > 0 ? state.geoChapters[0].id : null;
     let activeTodoSubtab = 'all';
+    let calendarView = 'week'; // 'day' | 'week' | 'month' | 'year'
+    let currentDate = new Date();
     let pushTimer = null;
 
     function updateSyncUI(status, label) {
@@ -1113,9 +1180,6 @@
             if (!state.tdSheets.some(s => s.id === activeTdId)) {
               activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
             }
-            if (!state.geoChapters.some(c => c.id === activeGeoId)) {
-              activeGeoId = state.geoChapters.length > 0 ? state.geoChapters[0].id : null;
-            }
             renderAll();
           } else if ((state.updatedAt || 0) > remoteState.updatedAt) {
             await pushToGist();
@@ -1138,9 +1202,7 @@
       syncModal.classList.add('open');
     });
 
-    document.getElementById('closeSyncModalBtn').addEventListener('click', () => {
-      syncModal.classList.remove('open');
-    });
+    document.getElementById('closeSyncModalBtn').addEventListener('click', () => syncModal.classList.remove('open'));
 
     document.getElementById('disableSyncBtn').addEventListener('click', () => {
       syncConfig = { token: '', gistId: '' };
@@ -1188,6 +1250,7 @@
       }
     });
 
+    // Navigation entre onglets principaux
     function switchMainTab(tabName) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
@@ -1197,7 +1260,7 @@
       btn.addEventListener('click', () => switchMainTab(btn.dataset.tab));
     });
 
-    // --- PARTIE 1 : CALENDRIER ---
+    // --- PARTIE 1 : VRAI CALENDRIER DYNAMIQUE ---
     function renderCalendars() {
       const list = document.getElementById('calendarList');
       const select = document.getElementById('eventCalendar');
@@ -1227,7 +1290,7 @@
       list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
         cb.addEventListener('change', (e) => {
           const cal = state.calendars.find(c => c.id === e.target.dataset.id);
-          if (cal) { cal.visible = e.target.checked; saveState(); renderGrid(); }
+          if (cal) { cal.visible = e.target.checked; saveState(); renderCalendarView(); }
         });
       });
 
@@ -1239,7 +1302,7 @@
             state.events = state.events.filter(ev => ev.calendarId !== id);
             saveState();
             renderCalendars();
-            renderGrid();
+            renderCalendarView();
           }
         });
       });
@@ -1265,7 +1328,7 @@
       if (confirm('Recharger uniquement les cours officiels de base ?')) {
         state.events = state.events.filter(e => e.calendarId !== 'cal_cours').concat(defaultData.events);
         saveState();
-        renderGrid();
+        renderCalendarView();
       }
     });
 
@@ -1281,9 +1344,93 @@
       return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
     }
 
-    function renderGrid() {
-      const grid = document.getElementById('gridBody');
-      grid.innerHTML = '';
+    // Récupérer tous les événements visibles pour une date précise
+    function getEventsForDate(dateObj) {
+      const dateStr = toDateStr(dateObj);
+      const weekdayIdx = getMondayIndex(dateObj);
+      const visibleCalIds = new Set(state.calendars.filter(c => c.visible).map(c => c.id));
+
+      return state.events.filter(ev => {
+        if (!visibleCalIds.has(ev.calendarId)) return false;
+        if (ev.date) {
+          return ev.date === dateStr;
+        }
+        return ev.day === weekdayIdx;
+      });
+    }
+
+    // Navigation temporelle
+    document.getElementById('prevPeriodBtn').addEventListener('click', () => {
+      if (calendarView === 'day') currentDate = addDays(currentDate, -1);
+      else if (calendarView === 'week') currentDate = addDays(currentDate, -7);
+      else if (calendarView === 'month') currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
+      else if (calendarView === 'year') currentDate = new Date(currentDate.getFullYear() - 1, currentDate.getMonth(), 1);
+      renderCalendarView();
+    });
+
+    document.getElementById('nextPeriodBtn').addEventListener('click', () => {
+      if (calendarView === 'day') currentDate = addDays(currentDate, 1);
+      else if (calendarView === 'week') currentDate = addDays(currentDate, 7);
+      else if (calendarView === 'month') currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
+      else if (calendarView === 'year') currentDate = new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), 1);
+      renderCalendarView();
+    });
+
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      currentDate = new Date();
+      renderCalendarView();
+    });
+
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        calendarView = btn.dataset.view;
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === calendarView));
+        renderCalendarView();
+      });
+    });
+
+    function renderCalendarView() {
+      const container = document.getElementById('calendarViewContainer');
+      const labelEl = document.getElementById('calCurrentLabel');
+      const todayStr = toDateStr(new Date());
+
+      if (calendarView === 'day') {
+        labelEl.textContent = currentDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        renderHourlyGrid(container, [currentDate], todayStr, 'day-cols');
+      } else if (calendarView === 'week') {
+        const monday = getMonday(currentDate);
+        const sunday = addDays(monday, 6);
+        const startTxt = monday.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+        const endTxt = sunday.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+        labelEl.textContent = `${startTxt} – ${endTxt}`;
+        const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+        renderHourlyGrid(container, days, todayStr, 'week-cols');
+      } else if (calendarView === 'month') {
+        labelEl.textContent = currentDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+        renderMonthGrid(container, todayStr);
+      } else if (calendarView === 'year') {
+        labelEl.textContent = String(currentDate.getFullYear());
+        renderYearGrid(container, todayStr);
+      }
+    }
+
+    function renderHourlyGrid(container, daysArray, todayStr, colClass) {
+      container.innerHTML = `
+        <div class="grid-scroll">
+          <div class="grid-header ${colClass}" id="dynGridHeader"></div>
+          <div class="grid-body ${colClass}" id="dynGridBody"></div>
+        </div>
+      `;
+
+      const header = container.querySelector('#dynGridHeader');
+      const body = container.querySelector('#dynGridBody');
+
+      header.innerHTML = `<div>Heure</div>` + daysArray.map(d => {
+        const dStr = toDateStr(d);
+        const isToday = dStr === todayStr;
+        const dayName = DAYS_SHORT[getMondayIndex(d)];
+        return `<div class="${isToday ? 'today-col-header' : ''}">${dayName} ${d.getDate()}/${String(d.getMonth() + 1).padStart(2, '0')}</div>`;
+      }).join('');
 
       const timeCol = document.createElement('div');
       timeCol.className = 'time-col';
@@ -1293,13 +1440,12 @@
         lbl.textContent = `${String(h).padStart(2, '0')}:00`;
         timeCol.appendChild(lbl);
       }
-      grid.appendChild(timeCol);
+      body.appendChild(timeCol);
 
-      const visibleCalIds = new Set(state.calendars.filter(c => c.visible).map(c => c.id));
-
-      for (let d = 0; d < 6; d++) {
+      daysArray.forEach(dateObj => {
+        const dStr = toDateStr(dateObj);
         const dayCol = document.createElement('div');
-        dayCol.className = 'day-col';
+        dayCol.className = 'day-col' + (dStr === todayStr ? ' today-col' : '');
 
         dayCol.addEventListener('click', (e) => {
           if (e.target !== dayCol) return;
@@ -1308,11 +1454,10 @@
           const clickedHour = Math.floor(clickY / HOUR_HEIGHT) + START_HOUR;
           const startStr = `${String(clickedHour).padStart(2, '0')}:00`;
           const endStr = `${String(Math.min(clickedHour + 1, END_HOUR)).padStart(2, '0')}:00`;
-          openModal(null, d, startStr, endStr);
+          openModal(null, dStr, startStr, endStr);
         });
 
-        const dayEvents = state.events
-          .filter(ev => ev.day === d && visibleCalIds.has(ev.calendarId))
+        const dayEvents = getEventsForDate(dateObj)
           .map(ev => ({
             ...ev,
             startMin: timeToMinutes(ev.start),
@@ -1361,22 +1506,156 @@
           `;
           block.addEventListener('click', (e) => {
             e.stopPropagation();
-            openModal(ev);
+            openModal(ev, dStr);
           });
           dayCol.appendChild(block);
         });
 
-        grid.appendChild(dayCol);
-      }
+        body.appendChild(dayCol);
+      });
     }
 
+    function renderMonthGrid(container, todayStr) {
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+      const firstOfMonth = new Date(year, month, 1);
+      const gridStart = getMonday(firstOfMonth);
+
+      const grid = document.createElement('div');
+      grid.className = 'month-grid';
+
+      DAYS_SHORT.forEach(d => {
+        const hdr = document.createElement('div');
+        hdr.className = 'month-day-header';
+        hdr.textContent = d;
+        grid.appendChild(hdr);
+      });
+
+      for (let i = 0; i < 42; i++) {
+        const cellDate = addDays(gridStart, i);
+        const cStr = toDateStr(cellDate);
+        const isCurrentMonth = cellDate.getMonth() === month;
+        const isToday = cStr === todayStr;
+
+        const cell = document.createElement('div');
+        cell.className = 'month-cell' + (!isCurrentMonth ? ' other-month' : '') + (isToday ? ' today-cell' : '');
+        cell.innerHTML = `<div class="month-cell-num">${cellDate.getDate()}</div>`;
+
+        const evs = getEventsForDate(cellDate).sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+        evs.slice(0, 4).forEach(ev => {
+          const cal = state.calendars.find(c => c.id === ev.calendarId);
+          const pill = document.createElement('div');
+          pill.className = 'month-pill';
+          pill.style.backgroundColor = cal ? cal.color : '#2563eb';
+          pill.textContent = `${ev.start} ${ev.title}`;
+          pill.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openModal(ev, cStr);
+          });
+          cell.appendChild(pill);
+        });
+        if (evs.length > 4) {
+          const more = document.createElement('div');
+          more.style.fontSize = '11px';
+          more.style.color = 'var(--muted)';
+          more.textContent = `+ ${evs.length - 4} autres`;
+          cell.appendChild(more);
+        }
+
+        cell.addEventListener('click', () => {
+          currentDate = cellDate;
+          calendarView = 'day';
+          document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'day'));
+          renderCalendarView();
+        });
+
+        grid.appendChild(cell);
+      }
+
+      container.innerHTML = '';
+      container.appendChild(grid);
+    }
+
+    function renderYearGrid(container, todayStr) {
+      const year = currentDate.getFullYear();
+      const wrap = document.createElement('div');
+      wrap.className = 'year-grid';
+
+      const datedSet = new Set(state.events.filter(e => e.date).map(e => e.date));
+
+      for (let m = 0; m < 12; m++) {
+        const mDate = new Date(year, m, 1);
+        const mName = mDate.toLocaleDateString('fr-FR', { month: 'long' });
+        const startOffset = getMondayIndex(mDate);
+        const daysInMonth = new Date(year, m + 1, 0).getDate();
+
+        const box = document.createElement('div');
+        box.className = 'mini-month';
+        box.innerHTML = `<div class="mini-month-title">${mName}</div>`;
+
+        const daysGrid = document.createElement('div');
+        daysGrid.className = 'mini-month-days';
+        ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(l => {
+          daysGrid.innerHTML += `<div class="mini-day-lbl">${l}</div>`;
+        });
+
+        for (let blank = 0; blank < startOffset; blank++) {
+          daysGrid.innerHTML += `<div></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dObj = new Date(year, m, d);
+          const dStr = toDateStr(dObj);
+          const cell = document.createElement('div');
+          cell.className = 'mini-day' + (dStr === todayStr ? ' today-mini' : '') + (datedSet.has(dStr) ? ' has-dated' : '');
+          cell.textContent = d;
+          cell.addEventListener('click', () => {
+            currentDate = dObj;
+            calendarView = 'day';
+            document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'day'));
+            renderCalendarView();
+          });
+          daysGrid.appendChild(cell);
+        }
+
+        box.querySelector('.mini-month-title').addEventListener('click', () => {
+          currentDate = mDate;
+          calendarView = 'month';
+          document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'month'));
+          renderCalendarView();
+        });
+
+        box.appendChild(daysGrid);
+        wrap.appendChild(box);
+      }
+
+      container.innerHTML = '';
+      container.appendChild(wrap);
+    }
+
+    // Modale créneau (Date précise vs Répétition hebdomadaire)
     const modal = document.getElementById('eventModal');
-    function openModal(ev = null, day = 0, start = '08:00', end = '10:00', defaultCalId = null, defaultTitle = '') {
+    const recSelect = document.getElementById('eventRecurrence');
+    recSelect.addEventListener('change', () => {
+      const isWeekly = recSelect.value === 'weekly';
+      document.getElementById('eventDateGroup').style.display = isWeekly ? 'none' : 'flex';
+      document.getElementById('eventDayGroup').style.display = isWeekly ? 'flex' : 'none';
+    });
+
+    function openModal(ev = null, dateStr = null, start = '08:00', end = '10:00', defaultCalId = null, defaultTitle = '') {
+      const fallbackDate = dateStr || toDateStr(currentDate);
       document.getElementById('modalTitle').textContent = ev ? 'Modifier le créneau' : 'Nouveau créneau';
       document.getElementById('eventId').value = ev ? ev.id : '';
       document.getElementById('eventTitle').value = ev ? ev.title : defaultTitle;
       document.getElementById('eventCalendar').value = ev ? ev.calendarId : (defaultCalId || state.calendars[0].id);
-      document.getElementById('eventDay').value = ev ? ev.day : day;
+
+      const isWeekly = ev ? !ev.date : false;
+      recSelect.value = isWeekly ? 'weekly' : 'dated';
+      document.getElementById('eventDateGroup').style.display = isWeekly ? 'none' : 'flex';
+      document.getElementById('eventDayGroup').style.display = isWeekly ? 'flex' : 'none';
+
+      document.getElementById('eventDate').value = (ev && ev.date) ? ev.date : fallbackDate;
+      document.getElementById('eventDay').value = (ev && typeof ev.day === 'number') ? ev.day : getMondayIndex(parseDateStr(fallbackDate));
       document.getElementById('eventStart').value = ev ? ev.start : start;
       document.getElementById('eventEnd').value = ev ? ev.end : end;
       document.getElementById('eventNote').value = ev ? ev.note : '';
@@ -1392,7 +1671,9 @@
       const id = document.getElementById('eventId').value;
       const title = document.getElementById('eventTitle').value.trim();
       const calendarId = document.getElementById('eventCalendar').value;
-      const day = Number(document.getElementById('eventDay').value);
+      const isWeekly = recSelect.value === 'weekly';
+      const date = isWeekly ? null : document.getElementById('eventDate').value;
+      const day = isWeekly ? Number(document.getElementById('eventDay').value) : null;
       const start = document.getElementById('eventStart').value;
       const end = document.getElementById('eventEnd').value;
       const note = document.getElementById('eventNote').value.trim();
@@ -1402,14 +1683,16 @@
         return;
       }
 
+      const payload = { id: id || ('ev_' + Date.now()), calendarId, date, day, start, end, title, note };
+
       if (id) {
         const idx = state.events.findIndex(e => e.id === id);
-        if (idx !== -1) state.events[idx] = { id, calendarId, day, start, end, title, note };
+        if (idx !== -1) state.events[idx] = payload;
       } else {
-        state.events.push({ id: 'ev_' + Date.now(), calendarId, day, start, end, title, note });
+        state.events.push(payload);
       }
       saveState();
-      renderGrid();
+      renderCalendarView();
       modal.classList.remove('open');
     });
 
@@ -1417,7 +1700,7 @@
       const id = document.getElementById('eventId').value;
       state.events = state.events.filter(e => e.id !== id);
       saveState();
-      renderGrid();
+      renderCalendarView();
       modal.classList.remove('open');
     });
 
@@ -1460,22 +1743,21 @@
       board.innerHTML = '';
 
       if (activeTodoSubtab === 'all' || activeTodoSubtab === 'devoirs') {
+        const defaultHwDate = toDateStr(new Date());
         const hwCard = document.createElement('div');
         hwCard.className = 'todo-card';
         hwCard.innerHTML = `
           <div class="todo-card-header">
             <div>
               <h3>Devoirs (liés au Calendrier)</h3>
-              <div class="todo-subtitle">Chaque devoir ajouté crée un créneau dans le calque « Devoirs »</div>
+              <div class="todo-subtitle">Chaque devoir ajouté crée un créneau daté dans le calque « Devoirs »</div>
             </div>
           </div>
           <form class="todo-form" id="hwForm">
             <input type="text" id="hwTitle" placeholder="Ex: DM Maths n°4" style="flex:2; min-width:140px;" required />
-            <select id="hwDay" style="flex:1; min-width:95px;">
-              ${DAYS_NAMES.map((d, i) => `<option value="${i}">${d}</option>`).join('')}
-            </select>
+            <input type="date" id="hwDate" value="${defaultHwDate}" style="width:130px;" required />
             <input type="time" id="hwStart" value="18:00" style="width:95px;" required />
-            <input type="number" id="hwDur" value="60" min="15" step="15" title="Durée en minutes" style="width:70px;" />
+            <input type="number" id="hwDur" value="60" min="15" step="15" title="Durée en minutes" style="width:68px;" />
             <button type="submit" class="btn btn-primary">+</button>
           </form>
           <div class="todo-list-items" id="hwList"></div>
@@ -1487,12 +1769,13 @@
           hwList.innerHTML = `<div class="todo-subtitle">Aucun devoir enregistré.</div>`;
         } else {
           state.homeworkTodos.forEach(hw => {
+            const whenLabel = hw.date ? `${formatShortDateFr(hw.date)} ${hw.start}` : `${DAYS_NAMES[hw.day || 0]} ${hw.start}`;
             const row = document.createElement('div');
             row.className = 'todo-row' + (hw.done ? ' done-row' : '');
             row.innerHTML = `
               <input type="checkbox" ${hw.done ? 'checked' : ''} />
               <span class="todo-text">${hw.title}</span>
-              <span class="badge-tag badge-amber">${DAYS_NAMES[hw.day]} ${hw.start} (${hw.duration}m)</span>
+              <span class="badge-tag badge-amber">${whenLabel} (${hw.duration}m)</span>
               <button class="cal-del" title="Supprimer">×</button>
             `;
             row.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
@@ -1502,14 +1785,14 @@
                 linkedEv.title = (hw.done ? '✓ ' : '') + hw.title;
               }
               saveState();
-              renderGrid();
+              renderCalendarView();
               renderTodoBoard();
             });
             row.querySelector('.cal-del').addEventListener('click', () => {
               state.homeworkTodos = state.homeworkTodos.filter(item => item.id !== hw.id);
               state.events = state.events.filter(ev => ev.id !== hw.eventId);
               saveState();
-              renderGrid();
+              renderCalendarView();
               renderTodoBoard();
             });
             hwList.appendChild(row);
@@ -1519,10 +1802,10 @@
         hwCard.querySelector('#hwForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const title = hwCard.querySelector('#hwTitle').value.trim();
-          const day = Number(hwCard.querySelector('#hwDay').value);
+          const date = hwCard.querySelector('#hwDate').value;
           const start = hwCard.querySelector('#hwStart').value;
           const duration = parseInt(hwCard.querySelector('#hwDur').value, 10) || 60;
-          if (!title) return;
+          if (!title || !date) return;
 
           const eventId = 'ev_hw_' + Date.now();
           const end = addMinutesToTime(start, duration);
@@ -1530,7 +1813,8 @@
           state.events.push({
             id: eventId,
             calendarId: 'cal_devoirs',
-            day,
+            date,
+            day: null,
             start,
             end,
             title,
@@ -1540,7 +1824,7 @@
           state.homeworkTodos.push({
             id: 'hw_' + Date.now(),
             title,
-            day,
+            date,
             start,
             duration,
             done: false,
@@ -1548,7 +1832,7 @@
           });
 
           saveState();
-          renderGrid();
+          renderCalendarView();
           renderTodoBoard();
         });
       }
@@ -1642,7 +1926,7 @@
           <div class="todo-card-header">
             <div>
               <h3>To-Do classique (Révisions & Quotidien)</h3>
-              <div class="todo-subtitle">Clique sur « Planifier » pour placer une tâche dans l’emploi du temps</div>
+              <div class="todo-subtitle">Clique sur « Planifier » pour placer une tâche à une date sur le calendrier</div>
             </div>
           </div>
           <form class="todo-form" id="classicForm">
@@ -1678,7 +1962,7 @@
             });
             row.querySelector('button.btn-sm').addEventListener('click', () => {
               switchMainTab('calendrier');
-              openModal(null, 0, '18:00', '19:00', 'cal_perso', t.title);
+              openModal(null, toDateStr(new Date()), '18:00', '19:00', 'cal_perso', t.title);
             });
             row.querySelector('.cal-del').addEventListener('click', () => {
               state.classicTodos = state.classicTodos.filter(item => item.id !== t.id);
@@ -1735,11 +2019,10 @@
               </div>
             `;
             box.querySelector('button').addEventListener('click', () => {
-              activeTableauxMode = 'maths';
               activeTdId = group.sheet.id;
               switchMainTab('tableaux');
-              renderTableauxSidebar();
-              renderTableauxMain();
+              renderTdSidebar();
+              renderTdMain();
             });
 
             group.exos.forEach(ex => {
@@ -1757,7 +2040,7 @@
                 ex.toReview = false;
                 saveState();
                 renderTodoBoard();
-                renderTableauxMain();
+                renderTdMain();
               });
               box.appendChild(item);
             });
@@ -1768,28 +2051,11 @@
       }
     }
 
-    // --- PARTIE 3 : TABLEAUX (TD MATHS & GÉOPOLITIQUE) ---
-    document.getElementById('modeMathsBtn').addEventListener('click', () => {
-      activeTableauxMode = 'maths';
-      renderTableauxSidebar();
-      renderTableauxMain();
-    });
+    // --- PARTIE 3 : TABLEAUX SUIVI TD MATHS ---
+    function renderTdSidebar() {
+      const list = document.getElementById('tdSheetList');
+      list.innerHTML = '';
 
-    document.getElementById('modeGeoBtn').addEventListener('click', () => {
-      activeTableauxMode = 'geo';
-      renderTableauxSidebar();
-      renderTableauxMain();
-    });
-
-    function renderTableauxSidebar() {
-      document.getElementById('modeMathsBtn').classList.toggle('active', activeTableauxMode === 'maths');
-      document.getElementById('modeGeoBtn').classList.toggle('active', activeTableauxMode === 'geo');
-      document.getElementById('mathsSidebarBlock').style.display = activeTableauxMode === 'maths' ? 'block' : 'none';
-      document.getElementById('geoSidebarBlock').style.display = activeTableauxMode === 'geo' ? 'block' : 'none';
-
-      // Liste Maths TD
-      const tdList = document.getElementById('tdSheetList');
-      tdList.innerHTML = '';
       state.tdSheets.forEach(sheet => {
         const doneCount = sheet.exercises.filter(e => ['skip', 'parfait', 'bien'].includes(e.status)).length;
         const total = sheet.exercises.length;
@@ -1804,8 +2070,8 @@
         item.addEventListener('click', (e) => {
           if (e.target.classList.contains('cal-del')) return;
           activeTdId = sheet.id;
-          renderTableauxSidebar();
-          renderTableauxMain();
+          renderTdSidebar();
+          renderTdMain();
         });
         item.querySelector('.cal-del').addEventListener('click', () => {
           if (confirm(`Supprimer « ${sheet.title} » ?`)) {
@@ -1814,46 +2080,12 @@
               activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
             }
             saveState();
-            renderTableauxSidebar();
-            renderTableauxMain();
+            renderTdSidebar();
+            renderTdMain();
             renderTodoBoard();
           }
         });
-        tdList.appendChild(item);
-      });
-
-      // Liste Chapitres Géopolitique
-      const geoList = document.getElementById('geoChapterList');
-      geoList.innerHTML = '';
-      state.geoChapters.forEach(ch => {
-        const learntCount = ch.items.filter(i => i.learnt).length;
-        const total = ch.items.length;
-        const item = document.createElement('div');
-        item.className = 'cal-item' + (ch.id === activeGeoId ? ' selected' : '');
-        item.innerHTML = `
-          <div style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500;">
-            ${ch.title} <span style="color:var(--muted); font-size:12px;">(${learntCount}/${total})</span>
-          </div>
-          <button class="cal-del" data-id="${ch.id}" title="Supprimer ce chapitre">×</button>
-        `;
-        item.addEventListener('click', (e) => {
-          if (e.target.classList.contains('cal-del')) return;
-          activeGeoId = ch.id;
-          renderTableauxSidebar();
-          renderTableauxMain();
-        });
-        item.querySelector('.cal-del').addEventListener('click', () => {
-          if (confirm(`Supprimer « ${ch.title} » ?`)) {
-            state.geoChapters = state.geoChapters.filter(c => c.id !== ch.id);
-            if (activeGeoId === ch.id) {
-              activeGeoId = state.geoChapters.length > 0 ? state.geoChapters[0].id : null;
-            }
-            saveState();
-            renderTableauxSidebar();
-            renderTableauxMain();
-          }
-        });
-        geoList.appendChild(item);
+        list.appendChild(item);
       });
     }
 
@@ -1875,46 +2107,18 @@
       activeTdId = newSheet.id;
       input.value = '';
       saveState();
-      renderTableauxSidebar();
-      renderTableauxMain();
+      renderTdSidebar();
+      renderTdMain();
     });
-
-    document.getElementById('newGeoForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('newGeoName');
-      const title = input.value.trim();
-      if (!title) return;
-      const newCh = {
-        id: 'geo_' + Date.now(),
-        title,
-        items: [
-          { id: 'gitem_' + Date.now() + '_1', topic: 'Cours — Partie 1', fichePct: 0, learnt: false, note: '' }
-        ]
-      };
-      state.geoChapters.push(newCh);
-      activeGeoId = newCh.id;
-      input.value = '';
-      saveState();
-      renderTableauxSidebar();
-      renderTableauxMain();
-    });
-
-    function renderTableauxMain() {
-      if (activeTableauxMode === 'geo') {
-        renderGeoMain();
-      } else {
-        renderTdMain();
-      }
-    }
 
     function renderTdMain() {
-      const container = document.getElementById('tableauxMainArea');
+      const container = document.getElementById('tdMainArea');
       const sheet = state.tdSheets.find(s => s.id === activeTdId);
 
       if (!sheet) {
         container.innerHTML = `
           <div class="placeholder-box">
-            <h3>Aucun tableau TD sélectionné</h3>
+            <h3>Aucun tableau sélectionné</h3>
             <p>Crée une nouvelle feuille de TD dans le menu à gauche pour suivre tes exercices.</p>
           </div>
         `;
@@ -1966,7 +2170,7 @@
       document.getElementById('activeTdTitleInput').addEventListener('input', (e) => {
         sheet.title = e.target.value;
         saveState();
-        renderTableauxSidebar();
+        renderTdSidebar();
         renderTodoBoard();
       });
 
@@ -1980,7 +2184,7 @@
           note: ''
         });
         saveState();
-        renderTableauxSidebar();
+        renderTdSidebar();
         renderTdMain();
       });
 
@@ -1998,7 +2202,7 @@
           });
         }
         saveState();
-        renderTableauxSidebar();
+        renderTdSidebar();
         renderTdMain();
       });
 
@@ -2035,7 +2239,7 @@
         tr.querySelector('.status-select').addEventListener('change', (e) => {
           exo.status = e.target.value;
           saveState();
-          renderTableauxSidebar();
+          renderTdSidebar();
           renderTdMain();
           renderTodoBoard();
         });
@@ -2056,146 +2260,9 @@
         tr.querySelector('.cal-del').addEventListener('click', () => {
           sheet.exercises = sheet.exercises.filter(item => item.id !== exo.id);
           saveState();
-          renderTableauxSidebar();
+          renderTdSidebar();
           renderTdMain();
           renderTodoBoard();
-        });
-
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderGeoMain() {
-      const container = document.getElementById('tableauxMainArea');
-      const chapter = state.geoChapters.find(c => c.id === activeGeoId);
-
-      if (!chapter) {
-        container.innerHTML = `
-          <div class="placeholder-box">
-            <h3>Aucun chapitre de Géopolitique sélectionné</h3>
-            <p>Crée un chapitre dans le menu à gauche pour suivre tes fiches et l'apprentissage de ton cours.</p>
-          </div>
-        `;
-        return;
-      }
-
-      const avgFiche = chapter.items.length > 0
-        ? Math.round(chapter.items.reduce((acc, i) => acc + (Number(i.fichePct) || 0), 0) / chapter.items.length)
-        : 0;
-      const learntCount = chapter.items.filter(i => i.learnt).length;
-
-      container.innerHTML = `
-        <div class="cal-toolbar">
-          <input type="text" id="activeGeoTitleInput" value="${chapter.title}" style="max-width:360px; font-weight:700; font-size:15px;" />
-          <div class="cal-toolbar-btns">
-            <button class="btn btn-primary" id="addSingleGeoItemBtn">+ Ajouter une partie / notion</button>
-          </div>
-        </div>
-        <div class="td-content">
-          <div class="td-stats">
-            <span class="stat-badge" style="background:#eff6ff; border-color:#93c5fd;">Moyenne fiché : ${avgFiche} %</span>
-            <span class="stat-badge" style="background:#dcfce7; border-color:#86efac;">Appris : ${learntCount} / ${chapter.items.length}</span>
-          </div>
-
-          <table class="td-table">
-            <thead>
-              <tr>
-                <th style="width:240px">Cours / Partie / Notion</th>
-                <th style="width:140px">Fiché (%)</th>
-                <th style="width:145px">Appris</th>
-                <th>Petite note / Remarque</th>
-                <th style="width:42px"></th>
-              </tr>
-            </thead>
-            <tbody id="geoTableBody"></tbody>
-          </table>
-        </div>
-      `;
-
-      document.getElementById('activeGeoTitleInput').addEventListener('input', (e) => {
-        chapter.title = e.target.value;
-        saveState();
-        renderTableauxSidebar();
-      });
-
-      document.getElementById('addSingleGeoItemBtn').addEventListener('click', () => {
-        const nextIdx = chapter.items.length + 1;
-        chapter.items.push({
-          id: 'gitem_' + Date.now(),
-          topic: 'Cours — Partie ' + nextIdx,
-          fichePct: 0,
-          learnt: false,
-          note: ''
-        });
-        saveState();
-        renderTableauxSidebar();
-        renderGeoMain();
-      });
-
-      const tbody = document.getElementById('geoTableBody');
-      chapter.items.forEach(item => {
-        const tr = document.createElement('tr');
-        if (item.learnt) {
-          tr.className = 'geo-learnt';
-        } else if (item.fichePct === 100) {
-          tr.className = 'geo-ficha100';
-        } else if (item.fichePct > 0) {
-          tr.className = 'geo-progress';
-        } else {
-          tr.className = 'geo-none';
-        }
-
-        tr.innerHTML = `
-          <td>
-            <input type="text" class="exo-name-input" value="${item.topic}" placeholder="Ex: Cours partie 1, Notion..." />
-          </td>
-          <td>
-            <select class="status-select geo-fiche-select">
-              ${FICHE_PERCENTAGES.map(pct => `<option value="${pct}" ${Number(item.fichePct) === pct ? 'selected' : ''}>${pct} % fiché</option>`).join('')}
-            </select>
-          </td>
-          <td>
-            <div class="learnt-cell">
-              <input type="checkbox" class="geo-learnt-checkbox" ${item.learnt ? 'checked' : ''} />
-              <span style="font-size:12px; font-weight:600;">${item.learnt ? 'Appris' : 'À apprendre'}</span>
-            </div>
-          </td>
-          <td>
-            <input type="text" class="exo-note-input" value="${item.note}" placeholder="Notions clés, dates, auteurs, remarque..." />
-          </td>
-          <td style="text-align:center">
-            <button class="cal-del" title="Supprimer cette ligne">×</button>
-          </td>
-        `;
-
-        tr.querySelector('.exo-name-input').addEventListener('input', (e) => {
-          item.topic = e.target.value;
-          saveState();
-        });
-
-        tr.querySelector('.geo-fiche-select').addEventListener('change', (e) => {
-          item.fichePct = Number(e.target.value);
-          saveState();
-          renderGeoMain();
-        });
-
-        tr.querySelector('.geo-learnt-checkbox').addEventListener('change', (e) => {
-          item.learnt = e.target.checked;
-          saveState();
-          renderTableauxSidebar();
-          renderGeoMain();
-        });
-
-        tr.querySelector('.exo-note-input').addEventListener('input', (e) => {
-          item.note = e.target.value;
-          saveState();
-        });
-
-        tr.querySelector('.cal-del').addEventListener('click', () => {
-          chapter.items = chapter.items.filter(i => i.id !== item.id);
-          saveState();
-          renderTableauxSidebar();
-          renderGeoMain();
         });
 
         tbody.appendChild(tr);
@@ -2224,7 +2291,6 @@
           const parsed = normalizeState(JSON.parse(ev.target.result));
           state = parsed;
           activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
-          activeGeoId = state.geoChapters.length > 0 ? state.geoChapters[0].id : null;
           saveState();
           renderAll();
         } catch {
@@ -2236,10 +2302,10 @@
 
     function renderAll() {
       renderCalendars();
-      renderGrid();
+      renderCalendarView();
       renderTodoBoard();
-      renderTableauxSidebar();
-      renderTableauxMain();
+      renderTdSidebar();
+      renderTdMain();
     }
 
     // Initialisation
