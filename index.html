@@ -111,7 +111,7 @@
     }
     button.btn:hover { background: var(--bg); }
     button.btn-sm {
-      padding: 3px 8px;
+      padding: 4px 9px;
       font-size: 12px;
     }
     button.btn-primary {
@@ -143,10 +143,10 @@
 
     /* Barre latérale commune */
     .sidebar {
-      width: 275px;
+      width: 265px;
       background: var(--surface);
       border-right: 1px solid var(--border);
-      padding: 16px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -158,27 +158,32 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
     .cal-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
     .cal-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      padding: 6px 8px;
-      border-radius: 6px;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 7px;
       background: var(--bg);
       cursor: pointer;
       border: 1px solid transparent;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .cal-item:hover {
+      background: #f1f5f9;
     }
     .cal-item.selected {
       background: #eff6ff;
       border-color: #bfdbfe;
+      color: var(--accent);
     }
     .cal-item label {
       display: flex;
@@ -201,72 +206,40 @@
       border: none;
       color: var(--muted);
       cursor: pointer;
-      font-size: 14px;
+      font-size: 15px;
       padding: 0 4px;
+      line-height: 1;
     }
     .cal-del:hover { color: #dc2626; }
 
-    /* Classement & filtres dans la barre latérale TD */
-    .subject-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-bottom: 10px;
-    }
-    .subj-pill {
-      padding: 4px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .subj-pill.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .sort-bar {
-      display: flex;
+    /* Sélecteur simple Maths / Géopolitique */
+    .subject-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 4px;
-      margin-bottom: 10px;
-    }
-    .sort-bar button {
-      flex: 1;
-      padding: 4px 6px;
-      font-size: 11px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      border-radius: 5px;
-      cursor: pointer;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .sort-bar button:hover {
       background: var(--bg);
-      color: var(--text);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
     }
-    .td-group-header {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+    .subj-tab {
+      background: none;
+      border: none;
+      padding: 7px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
       color: var(--muted);
-      margin-top: 8px;
-      margin-bottom: 2px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
     }
-    .subj-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-      flex-shrink: 0;
+    .subj-tab:hover { color: var(--text); }
+    .subj-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
+
     .td-move-btns {
       display: inline-flex;
       gap: 2px;
@@ -281,17 +254,21 @@
       border-radius: 4px;
       cursor: pointer;
     }
-    .td-move-btn:hover {
+    .td-move-btn:hover:not(:disabled) {
       background: var(--surface);
       border-color: var(--border);
       color: var(--text);
+    }
+    .td-move-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
     }
 
     .new-cal-form {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding-top: 10px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
     }
     .new-cal-row {
@@ -723,69 +700,77 @@
       font-size: 12px;
     }
 
-    /* Onglet Tableaux (Maths TD & Géopolitique) */
+    /* Onglet Tableaux — Espacé et harmonisé */
     .td-content {
       flex: 1;
       overflow-y: auto;
-      padding: 20px;
+      padding: 20px 24px;
+      background: var(--bg);
     }
     .td-stats {
       display: flex;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
     }
     .stat-badge {
-      padding: 4px 9px;
-      border-radius: 6px;
+      padding: 5px 10px;
+      border-radius: 7px;
       font-size: 12px;
       font-weight: 600;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface);
     }
     .td-table {
       width: 100%;
-      border-collapse: collapse;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
+      border-collapse: separate;
+      border-spacing: 0 8px;
     }
-    .td-table th {
-      background: var(--bg);
+    .td-table thead th {
       text-align: left;
-      padding: 9px 10px;
+      padding: 4px 12px 6px;
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
-      border-bottom: 1px solid var(--border);
     }
-    .td-table td {
-      padding: 7px 9px;
+    .td-table tbody tr td {
+      padding: 11px 12px;
+      border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
+    .td-table tbody tr td:first-child {
+      border-left: 1px solid var(--border);
+      border-top-left-radius: 8px;
+      border-bottom-left-radius: 8px;
+    }
+    .td-table tbody tr td:last-child {
+      border-right: 1px solid var(--border);
+      border-top-right-radius: 8px;
+      border-bottom-right-radius: 8px;
+    }
 
     /* Difficulté allégée */
-    tr.status-todo { background-color: #ffffff; }
-    tr.status-ok { background-color: #ecfdf5; }
-    tr.status-facile { background-color: #f0fdf4; }
-    tr.status-moyen { background-color: #fefce8; }
-    tr.status-dur { background-color: #fef2f2; }
+    tr.status-todo td { background-color: #ffffff; }
+    tr.status-ok td { background-color: #ecfdf5; border-color: #a7f3d0; }
+    tr.status-facile td { background-color: #f0fdf4; border-color: #bbf7d0; }
+    tr.status-moyen td { background-color: #fefce8; border-color: #fde68a; }
+    tr.status-dur td { background-color: #fef2f2; border-color: #fecaca; }
 
     /* Lignes principales dépliables & sous-questions */
     .exo-title-cell {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
     .expand-btn {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      width: 24px;
-      height: 24px;
-      border-radius: 5px;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
       font-size: 11px;
       cursor: pointer;
       flex-shrink: 0;
@@ -798,12 +783,16 @@
       font-size: 11px;
       color: var(--muted);
       background: rgba(0,0,0,0.05);
-      padding: 1px 6px;
+      padding: 2px 7px;
       border-radius: 999px;
       white-space: nowrap;
     }
+    tr.sub-exo-row td {
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
     tr.sub-exo-row td:first-child {
-      padding-left: 34px;
+      padding-left: 38px;
     }
     .sub-indent {
       color: var(--muted);
@@ -811,37 +800,37 @@
       margin-right: 4px;
     }
 
-    .status-select { font-weight: 500; cursor: pointer; font-size: 12px; }
+    .status-select { font-weight: 500; cursor: pointer; font-size: 12.5px; }
     .exo-name-input { font-weight: 600; background: rgba(255,255,255,0.85); }
-    tr.sub-exo-row .exo-name-input { font-weight: 500; font-size: 12.5px; }
+    tr.sub-exo-row .exo-name-input { font-weight: 500; font-size: 13px; }
     .exo-note-input { background: rgba(255,255,255,0.85); }
-    .score-input { width: 64px !important; text-align: center; font-weight: 600; background: rgba(255,255,255,0.9); }
+    .score-input { width: 66px !important; text-align: center; font-weight: 600; background: rgba(255,255,255,0.9); }
 
     .center-check-cell { text-align: center; }
     .poly-checkbox {
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       cursor: pointer;
       accent-color: #2563eb;
     }
     .review-checkbox {
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       cursor: pointer;
       accent-color: #dc2626;
     }
     .row-actions {
       display: flex;
-      gap: 3px;
+      gap: 4px;
       justify-content: flex-end;
     }
     .mini-add-sub {
-      background: none;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 4px;
+      border-radius: 5px;
       color: var(--muted);
       font-size: 11px;
-      padding: 1px 5px;
+      padding: 2px 6px;
       cursor: pointer;
     }
     .mini-add-sub:hover { color: var(--accent); border-color: var(--accent); }
@@ -851,8 +840,8 @@
       gap: 8px;
       align-items: center;
       margin-top: 14px;
-      padding: 12px;
-      background: var(--bg);
+      padding: 12px 14px;
+      background: var(--surface);
       border-radius: 8px;
       border: 1px solid var(--border);
       flex-wrap: wrap;
@@ -995,40 +984,24 @@
       </div>
     </section>
 
-    <!-- ONGLET 3 : TABLEAUX (MATHS TD + GÉOPOLITIQUE + CLASSEMENT) -->
+    <!-- ONGLET 3 : TABLEAUX (MATHS & GÉOPOLITIQUE HARMONISÉS) -->
     <section id="tab-tableaux" class="tab-panel">
       <aside class="sidebar">
-        <div>
-          <h2>Classer par matière</h2>
-          <div class="subject-pills" id="subjectFilterPills"></div>
-
-          <h2>Trier les tableaux</h2>
-          <div class="sort-bar">
-            <button type="button" id="sortAlphaBtn" title="Trier par ordre alphabétique">A → Z</button>
-            <button type="button" id="sortProgressBtn" title="Mettre les moins avancés en haut">% Acquis</button>
-            <button type="button" id="sortReviewBtn" title="Mettre ceux avec des exercices à revoir en haut">À revoir</button>
-          </div>
-
-          <h2>Mes tableaux & chapitres</h2>
-          <div class="cal-list" id="tdSheetList"></div>
-
-          <form class="new-cal-form" id="newTdForm">
-            <select id="newTdSubject" title="Matière du tableau">
-              <option value="Maths">Maths</option>
-              <option value="Géopolitique">Géopolitique</option>
-              <option value="CSH / Lettres">CSH / Lettres</option>
-              <option value="Langues">Langues</option>
-            </select>
-            <input type="text" id="newTdName" placeholder="Ex: Chapitre 2 — Mondialisation..." required />
-            <button type="submit" class="btn">+ Nouveau tableau</button>
-          </form>
-
-          <div style="margin-top:10px;">
-            <button type="button" class="btn btn-sm" id="loadCatalogTdBtn" style="width:100%;" title="Ajouter tous les TD de Maths et la Géopo pré-remplis manquants">
-              + Charger TD Maths & Géopo
-            </button>
-          </div>
+        <div class="subject-switch" id="subjectSwitch">
+          <button type="button" class="subj-tab active" data-subj="Maths">Maths</button>
+          <button type="button" class="subj-tab" data-subj="Géopolitique">Géopolitique</button>
         </div>
+
+        <div class="cal-list" id="tdSheetList"></div>
+
+        <form class="new-cal-form" id="newTdForm">
+          <input type="text" id="newTdName" placeholder="Nouveau tableau..." required />
+          <button type="submit" class="btn">+ Ajouter</button>
+        </form>
+
+        <button type="button" class="btn btn-sm" id="loadCatalogTdBtn" style="width:100%;" title="Importer les tableaux manquants">
+          + Charger les cours pré-remplis
+        </button>
       </aside>
 
       <div class="td-wrapper" id="tdMainArea"></div>
@@ -1131,13 +1104,6 @@
     const DAYS_NAMES = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
     const DAYS_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 
-    const SUBJECT_COLORS = {
-      'Maths': '#2563eb',
-      'Géopolitique': '#d97706',
-      'CSH / Lettres': '#7c3aed',
-      'Langues': '#059669'
-    };
-
     // Échelle de difficulté allégée
     const STATUS_OPTIONS = [
       { value: 'todo', label: '⚪ À faire' },
@@ -1147,8 +1113,11 @@
       { value: 'dur', label: '🔴 Dur' }
     ];
 
-    // Catalogue pré-rempli Maths + Géopolitique
+    const GEOPO_SUBS = ['Fichage & notions', 'Exemples & chiffres', 'Sujets types'];
+
+    // Catalogue pré-rempli Maths + Géopolitique (exactement d'après tes PDFs)
     const RAW_TD_CATALOG = [
+      // --- MATHS ---
       {
         id: 'td_alg_lagrange',
         subject: 'Maths',
@@ -1390,23 +1359,77 @@
           { n: 27, subs: ['a)', 'b)'] }
         ]
       },
+
+      // --- GÉOPOLITIQUE (5 tableaux complets d'après tes captures) ---
       {
-        id: 'geopo_ch1',
+        id: 'geopo_accueil',
         subject: 'Géopolitique',
-        title: 'Géopo — Chapitre 1 (Mondialisation & Puissances)',
+        title: '01 — Accueil & Approche géopolitique',
         customRows: [
-          {
-            label: '1. Cours & Fichage du chapitre',
-            subs: ['a) Définitions & bornes chronologiques', 'b) Acteurs & dynamiques spatiales', 'c) Limites & fractures']
-          },
-          {
-            label: '2. Références, Auteurs & Chiffres clés',
-            subs: ['a) Cartes mentales / Croquis', 'b) Citations & géographes / historiens', 'c) Exemples précis d’actualité']
-          },
-          {
-            label: '3. Entraînement Dissertation / Khôlle',
-            subs: ['a) Problématisation de sujets types', 'b) Plan détaillé rédigé']
-          }
+          { label: "Introduction : le monde aujourd'hui approche géopolitique", subs: GEOPO_SUBS },
+          { label: 'Accueil EGG2 2026-2027', subs: [] }
+        ]
+      },
+      {
+        id: 'geopo_ameriques',
+        subject: 'Géopolitique',
+        title: '02 — Amériques (États-Unis)',
+        customRows: [
+          { label: 'Cours 1 — Introduction à la puissance des États-Unis', subs: GEOPO_SUBS },
+          { label: "Cours 1' — Introduction", subs: GEOPO_SUBS },
+          { label: 'Cours 2 — La puissance américaine dans un monde multipolaire', subs: GEOPO_SUBS },
+          { label: 'Cours 3 — La puissance américaine dans un monde multipolaire (2016-2024 Trump et Biden)', subs: GEOPO_SUBS },
+          { label: 'Cours 4 — Mutation de la puissance américaine (2025-2029) 1ère partie', subs: GEOPO_SUBS },
+          { label: 'Cours 5 — Mutation de la puissance américaine (2025-2029) 2ème partie', subs: GEOPO_SUBS },
+          { label: 'Cours 6 — Mutation de la puissance américaine (2025-2029) 3ème partie', subs: GEOPO_SUBS },
+          { label: "Cours 7 — Les États-Unis, la Chine et l'Asie", subs: GEOPO_SUBS },
+          { label: "Cours 8 — Les États-Unis, l'Europe et la Russie", subs: GEOPO_SUBS },
+          { label: 'Cours 9 — Immigration et société aux États-Unis', subs: GEOPO_SUBS },
+          { label: "Cours 10 — Le libéralisme américain : le rôle de l'État", subs: GEOPO_SUBS },
+          { label: 'Cours 11 — La puissance entrepreneuriale', subs: GEOPO_SUBS },
+          { label: 'Cours 12 — Démocratie et puissance', subs: GEOPO_SUBS },
+          { label: 'Cours 13 — Développement durable', subs: GEOPO_SUBS }
+        ]
+      },
+      {
+        id: 'geopo_aml',
+        subject: 'Géopolitique',
+        title: '03 — Amérique Latine (AML)',
+        customRows: [
+          { label: 'Cours 1 — Héritage colonial', subs: GEOPO_SUBS },
+          { label: "Cours 2 — Développement d'un continent extraverti et dépendant", subs: GEOPO_SUBS },
+          { label: 'Cours 3 — Sociétés et démocratie 2026', subs: GEOPO_SUBS },
+          { label: 'Cours 4 — Brésil puissance émergente', subs: GEOPO_SUBS },
+          { label: 'Cours 5 — AML désintégration régionale', subs: GEOPO_SUBS }
+        ]
+      },
+      {
+        id: 'geopo_europe',
+        subject: 'Géopolitique',
+        title: '04 — Europe',
+        customRows: [
+          { label: "Cours 1 — Les défis de l'intégration européenne au XXIème siècle", subs: GEOPO_SUBS },
+          { label: "Cours 2 — L'Union européenne et la démocratie", subs: GEOPO_SUBS },
+          { label: "Cours 3 — La crise de l'européisme", subs: GEOPO_SUBS },
+          { label: "Cours 4 — L'Europe face aux migrations 2026 (1ère partie)", subs: GEOPO_SUBS },
+          { label: "Cours 5 — L'Europe face aux migrations 2026 (2ème partie)", subs: GEOPO_SUBS },
+          { label: 'Cours 6 — Frontières et fractures en Europe 2026', subs: GEOPO_SUBS },
+          { label: 'Cours 7 — La centralité dans la construction communautaire 2026', subs: GEOPO_SUBS },
+          { label: 'Cours 8 — Russie-Ukraine : les origines du conflit', subs: GEOPO_SUBS },
+          { label: 'Cours 9 — La guerre en Ukraine', subs: GEOPO_SUBS },
+          { label: "Cours 10 — L'Europe et la guerre", subs: GEOPO_SUBS }
+        ]
+      },
+      {
+        id: 'geopo_dm_ds',
+        subject: 'Géopolitique',
+        title: '05 — DM & DS Géopolitique',
+        customRows: [
+          { label: 'DM1 — Crises énergétiques : frein ou moteur du développement durable', subs: ['Problématique & plan', 'Reprise corrigé'] },
+          { label: 'DS1 Sujet 1 — Le renouveau des frontières, menace de la mondialisation', subs: ['Problématique & plan', 'Reprise corrigé'] },
+          { label: 'DS1 Sujet 2 — Enjeux lutte contre réchauffement climatique', subs: ['Problématique & plan', 'Reprise corrigé'] },
+          { label: "DS2 Sujet 1 — L'exceptionnalisme américain a-t-il vécu", subs: ['Problématique & plan', 'Reprise corrigé'] },
+          { label: "DS2 Sujet 2 — L'implication des EUA dans les désordres internationaux", subs: ['Problématique & plan', 'Reprise corrigé'] }
         ]
       }
     ];
@@ -1426,7 +1449,7 @@
               score: '',
               toReview: false,
               note: '',
-              expanded: true,
+              expanded: false,
               subExercises: (r.subs || []).map((sLabel, sIdx) => ({
                 id: `${td.id}_r_${rIdx}_s_${sIdx}`,
                 num: sLabel,
@@ -1552,11 +1575,9 @@
     }
 
     function inferSubject(sheet) {
-      if (sheet.subject) return sheet.subject;
+      if (sheet.subject === 'Géopolitique') return 'Géopolitique';
       const t = (sheet.title || '').toLowerCase();
-      if (t.includes('géopo') || t.includes('geopo') || t.includes('histoire') || t.includes('mondialisation')) return 'Géopolitique';
-      if (t.includes('csh') || t.includes('lettre') || t.includes('philo')) return 'CSH / Lettres';
-      if (t.includes('anglais') || t.includes('espagnol') || t.includes('langue')) return 'Langues';
+      if (t.includes('géopo') || t.includes('geopo') || t.includes('amérique') || t.includes('europe') || t.includes('aml') || t.includes('mondialisation')) return 'Géopolitique';
       return 'Maths';
     }
 
@@ -1598,8 +1619,8 @@
 
     let state = normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)));
     let syncConfig = JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY)) || { token: '', gistId: '' };
-    let activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
-    let activeSubjectFilter = 'all';
+    let activeSubject = 'Maths';
+    let activeTdId = (state.tdSheets.find(s => s.subject === activeSubject) || state.tdSheets[0] || {}).id || null;
     let activeTodoSubtab = 'all';
     let calendarView = 'week';
     let currentDate = new Date();
@@ -1690,7 +1711,8 @@
             state = remoteState;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             if (!state.tdSheets.some(s => s.id === activeTdId)) {
-              activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
+              const firstOfSubj = state.tdSheets.find(s => s.subject === activeSubject);
+              activeTdId = firstOfSubj ? firstOfSubj.id : (state.tdSheets[0]?.id || null);
             }
             renderAll();
           } else if ((state.updatedAt || 0) > remoteState.updatedAt) {
@@ -2238,7 +2260,7 @@
         { id: 'devoirs', label: 'Devoirs', count: hwRemaining },
         { id: 'chrono', label: 'Chronologie journalière', count: chronoRemaining },
         { id: 'classique', label: 'Révisions & Quotidien', count: classicRemaining },
-        { id: 'revoir', label: 'Points à revoir (TD / Géopo)', count: reviewTotal }
+        { id: 'revoir', label: 'Points à revoir (Maths / Géopo)', count: reviewTotal }
       ];
 
       bar.innerHTML = tabs.map(t => `
@@ -2540,8 +2562,8 @@
               </div>
             `;
             box.querySelector('button').addEventListener('click', () => {
+              activeSubject = group.sheet.subject || 'Maths';
               activeTdId = group.sheet.id;
-              activeSubjectFilter = 'all';
               switchMainTab('tableaux');
               renderTdSidebar();
               renderTdMain();
@@ -2574,74 +2596,32 @@
       }
     }
 
-    // --- PARTIE 3 : TABLEAUX (MATHS TD + GÉOPOLITIQUE + CLASSEMENT) ---
-    function getSheetStats(sheet) {
-      const total = sheet.exercises.length;
-      const done = sheet.exercises.filter(e => ['ok', 'facile'].includes(e.status)).length;
-      const pct = total > 0 ? done / total : 0;
-      const reviewCount = getReviewItemsForSheet(sheet).length;
-      return { total, done, pct, reviewCount };
-    }
-
-    function renderSubjectFilterPills() {
-      const container = document.getElementById('subjectFilterPills');
-      const subjects = ['all', 'Maths', 'Géopolitique', ...new Set(state.tdSheets.map(s => s.subject || 'Maths'))];
-      const uniqueSubjects = [...new Set(subjects)];
-
-      container.innerHTML = uniqueSubjects.map(subj => {
-        const label = subj === 'all' ? `Tout (${state.tdSheets.length})` : `${subj} (${state.tdSheets.filter(s => (s.subject || 'Maths') === subj).length})`;
-        return `<button type="button" class="subj-pill ${activeSubjectFilter === subj ? 'active' : ''}" data-subj="${subj}">${label}</button>`;
-      }).join('');
-
-      container.querySelectorAll('.subj-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeSubjectFilter = btn.dataset.subj;
-          renderTdSidebar();
-        });
+    // --- PARTIE 3 : TABLEAUX (MATHS & GÉOPOLITIQUE HARMONISÉS) ---
+    document.querySelectorAll('#subjectSwitch .subj-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSubject = btn.dataset.subj;
+        const sheetsInSubj = state.tdSheets.filter(s => s.subject === activeSubject);
+        if (!sheetsInSubj.some(s => s.id === activeTdId)) {
+          activeTdId = sheetsInSubj.length > 0 ? sheetsInSubj[0].id : null;
+        }
+        renderTdSidebar();
+        renderTdMain();
       });
-    }
-
-    document.getElementById('sortAlphaBtn').addEventListener('click', () => {
-      state.tdSheets.sort((a, b) => a.title.localeCompare(b.title, 'fr', { numeric: true }));
-      saveState();
-      renderTdSidebar();
-    });
-
-    document.getElementById('sortProgressBtn').addEventListener('click', () => {
-      state.tdSheets.sort((a, b) => getSheetStats(a).pct - getSheetStats(b).pct);
-      saveState();
-      renderTdSidebar();
-    });
-
-    document.getElementById('sortReviewBtn').addEventListener('click', () => {
-      state.tdSheets.sort((a, b) => getSheetStats(b).reviewCount - getSheetStats(a).reviewCount);
-      saveState();
-      renderTdSidebar();
     });
 
     function renderTdSidebar() {
-      renderSubjectFilterPills();
+      document.querySelectorAll('#subjectSwitch .subj-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.subj === activeSubject);
+      });
+
       const list = document.getElementById('tdSheetList');
       list.innerHTML = '';
 
-      const filteredSheets = activeSubjectFilter === 'all'
-        ? state.tdSheets
-        : state.tdSheets.filter(s => (s.subject || 'Maths') === activeSubjectFilter);
+      const filteredSheets = state.tdSheets.filter(s => s.subject === activeSubject);
 
-      let lastSubject = null;
-
-      filteredSheets.forEach(sheet => {
-        const subj = sheet.subject || 'Maths';
-        if (activeSubjectFilter === 'all' && subj !== lastSubject) {
-          lastSubject = subj;
-          const grp = document.createElement('div');
-          grp.className = 'td-group-header';
-          grp.innerHTML = `<span class="subj-dot" style="background:${SUBJECT_COLORS[subj] || '#64748b'}"></span><span>${subj}</span>`;
-          list.appendChild(grp);
-        }
-
-        const { done, total } = getSheetStats(sheet);
-        const globalIdx = state.tdSheets.findIndex(s => s.id === sheet.id);
+      filteredSheets.forEach((sheet, idx) => {
+        const done = sheet.exercises.filter(e => ['ok', 'facile'].includes(e.status)).length;
+        const total = sheet.exercises.length;
 
         const item = document.createElement('div');
         item.className = 'cal-item' + (sheet.id === activeTdId ? ' selected' : '');
@@ -2650,10 +2630,10 @@
             ${sheet.title} <span style="color:var(--muted); font-size:11px;">(${done}/${total})</span>
           </div>
           <div class="td-move-btns">
-            <button type="button" class="td-move-btn" data-dir="up" ${globalIdx === 0 ? 'disabled' : ''} title="Monter">↑</button>
-            <button type="button" class="td-move-btn" data-dir="down" ${globalIdx === state.tdSheets.length - 1 ? 'disabled' : ''} title="Descendre">↓</button>
+            <button type="button" class="td-move-btn" data-dir="up" ${idx === 0 ? 'disabled' : ''} title="Monter">↑</button>
+            <button type="button" class="td-move-btn" data-dir="down" ${idx === filteredSheets.length - 1 ? 'disabled' : ''} title="Descendre">↓</button>
           </div>
-          <button class="cal-del" data-id="${sheet.id}" title="Supprimer ce tableau">×</button>
+          <button class="cal-del" title="Supprimer">×</button>
         `;
 
         item.addEventListener('click', (e) => {
@@ -2664,15 +2644,21 @@
         });
 
         item.querySelector('[data-dir="up"]').addEventListener('click', () => {
-          if (globalIdx <= 0) return;
-          [state.tdSheets[globalIdx - 1], state.tdSheets[globalIdx]] = [state.tdSheets[globalIdx], state.tdSheets[globalIdx - 1]];
+          if (idx <= 0) return;
+          const prevSheet = filteredSheets[idx - 1];
+          const iA = state.tdSheets.indexOf(prevSheet);
+          const iB = state.tdSheets.indexOf(sheet);
+          [state.tdSheets[iA], state.tdSheets[iB]] = [state.tdSheets[iB], state.tdSheets[iA]];
           saveState();
           renderTdSidebar();
         });
 
         item.querySelector('[data-dir="down"]').addEventListener('click', () => {
-          if (globalIdx >= state.tdSheets.length - 1) return;
-          [state.tdSheets[globalIdx + 1], state.tdSheets[globalIdx]] = [state.tdSheets[globalIdx], state.tdSheets[globalIdx + 1]];
+          if (idx >= filteredSheets.length - 1) return;
+          const nextSheet = filteredSheets[idx + 1];
+          const iA = state.tdSheets.indexOf(sheet);
+          const iB = state.tdSheets.indexOf(nextSheet);
+          [state.tdSheets[iA], state.tdSheets[iB]] = [state.tdSheets[iB], state.tdSheets[iA]];
           saveState();
           renderTdSidebar();
         });
@@ -2681,7 +2667,8 @@
           if (confirm(`Supprimer « ${sheet.title} » ?`)) {
             state.tdSheets = state.tdSheets.filter(s => s.id !== sheet.id);
             if (activeTdId === sheet.id) {
-              activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
+              const rest = state.tdSheets.filter(s => s.subject === activeSubject);
+              activeTdId = rest.length > 0 ? rest[0].id : null;
             }
             saveState();
             renderTdSidebar();
@@ -2689,6 +2676,7 @@
             renderTodoBoard();
           }
         });
+
         list.appendChild(item);
       });
     }
@@ -2696,41 +2684,34 @@
     document.getElementById('newTdForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('newTdName');
-      const subject = document.getElementById('newTdSubject').value;
       const title = input.value.trim();
       if (!title) return;
 
-      const isGeopo = subject === 'Géopolitique';
+      const isGeopo = activeSubject === 'Géopolitique';
       const newSheet = {
         id: 'td_' + Date.now(),
-        subject,
+        subject: activeSubject,
         title,
         exercises: isGeopo
           ? [
               {
                 id: 'ex_' + Date.now() + '_1',
-                num: '1. Cours & Fichage du chapitre',
-                status: 'todo',
-                polycopie: false,
-                score: '',
-                toReview: false,
-                note: '',
-                expanded: true,
-                subExercises: [
-                  { id: 'sub_' + Date.now() + '_1', num: 'a) Définitions & enjeux', status: 'todo', polycopie: false, score: '', toReview: false, note: '' },
-                  { id: 'sub_' + Date.now() + '_2', num: 'b) Acteurs & espaces', status: 'todo', polycopie: false, score: '', toReview: false, note: '' }
-                ]
-              },
-              {
-                id: 'ex_' + Date.now() + '_2',
-                num: '2. Auteurs, Chiffres & Croquis',
+                num: 'Cours 1',
                 status: 'todo',
                 polycopie: false,
                 score: '',
                 toReview: false,
                 note: '',
                 expanded: false,
-                subExercises: []
+                subExercises: GEOPO_SUBS.map((s, idx) => ({
+                  id: `sub_${Date.now()}_${idx}`,
+                  num: s,
+                  status: 'todo',
+                  polycopie: false,
+                  score: '',
+                  toReview: false,
+                  note: ''
+                }))
               }
             ]
           : [
@@ -2739,9 +2720,6 @@
       };
       state.tdSheets.push(newSheet);
       activeTdId = newSheet.id;
-      if (activeSubjectFilter !== 'all' && activeSubjectFilter !== subject) {
-        activeSubjectFilter = subject;
-      }
       input.value = '';
       saveState();
       renderTdSidebar();
@@ -2758,10 +2736,11 @@
         }
       });
       if (added === 0) {
-        alert('Tous les TD de Maths et la Géopo pré-remplis sont déjà présents !');
+        alert('Tous les tableaux de Maths et de Géopolitique sont déjà chargés !');
         return;
       }
-      if (!activeTdId && state.tdSheets.length > 0) activeTdId = state.tdSheets[0].id;
+      const inSubj = state.tdSheets.filter(s => s.subject === activeSubject);
+      if (!activeTdId && inSubj.length > 0) activeTdId = inSubj[0].id;
       saveState();
       renderTdSidebar();
       renderTdMain();
@@ -2775,14 +2754,13 @@
         container.innerHTML = `
           <div class="placeholder-box">
             <h3>Aucun tableau sélectionné</h3>
-            <p>Sélectionne une feuille à gauche ou clique sur « Charger TD Maths & Géopo ».</p>
+            <p>Sélectionne un élément à gauche ou clique sur « Charger les cours pré-remplis ».</p>
           </div>
         `;
         return;
       }
 
-      const subj = sheet.subject || 'Maths';
-      const isGeopo = subj === 'Géopolitique';
+      const isGeopo = sheet.subject === 'Géopolitique';
       const countOk = sheet.exercises.filter(e => ['ok', 'facile'].includes(e.status)).length;
       const countPoly = sheet.exercises.filter(e => e.polycopie).length;
       const countHard = sheet.exercises.filter(e => e.status === 'dur').length;
@@ -2790,18 +2768,10 @@
 
       container.innerHTML = `
         <div class="cal-toolbar">
-          <div style="display:flex; gap:8px; align-items:center; flex:1; min-width:260px;">
-            <select id="activeTdSubjectSelect" style="width:135px; font-weight:600;" title="Classer dans une matière">
-              <option value="Maths" ${subj === 'Maths' ? 'selected' : ''}>Maths</option>
-              <option value="Géopolitique" ${subj === 'Géopolitique' ? 'selected' : ''}>Géopolitique</option>
-              <option value="CSH / Lettres" ${subj === 'CSH / Lettres' ? 'selected' : ''}>CSH / Lettres</option>
-              <option value="Langues" ${subj === 'Langues' ? 'selected' : ''}>Langues</option>
-            </select>
-            <input type="text" id="activeTdTitleInput" value="${sheet.title}" style="max-width:360px; font-weight:700; font-size:15px;" />
-          </div>
+          <input type="text" id="activeTdTitleInput" value="${sheet.title}" style="max-width:420px; font-weight:700; font-size:15px;" />
           <div class="cal-toolbar-btns">
             <button class="btn btn-sm" id="toggleAllSubsBtn">Tout déplier / replier</button>
-            <button class="btn btn-sm btn-primary" id="addSingleExoBtn">${isGeopo ? '+ Partie / Thème' : '+ Exercice'}</button>
+            <button class="btn btn-sm btn-primary" id="addSingleExoBtn">${isGeopo ? '+ Cours / Sujet' : '+ Exercice'}</button>
           </div>
         </div>
         <div class="td-content">
@@ -2815,13 +2785,13 @@
           <table class="td-table">
             <thead>
               <tr>
-                <th style="width:240px">${isGeopo ? 'Partie / Sous-thème' : 'Exercice / Sous-question'}</th>
+                <th style="width:285px">${isGeopo ? 'Cours / Étape' : 'Exercice / Sous-question'}</th>
                 <th style="width:74px; text-align:center;">Polycopié</th>
                 <th style="width:130px">${isGeopo ? 'Maîtrise' : 'Difficulté'}</th>
                 <th style="width:74px; text-align:center;">Note</th>
                 <th style="width:72px; text-align:center;">À revoir</th>
                 <th>Remarque</th>
-                <th style="width:54px"></th>
+                <th style="width:58px"></th>
               </tr>
             </thead>
             <tbody id="tdTableBody"></tbody>
@@ -2830,19 +2800,11 @@
           <div class="batch-add-bar">
             <span style="font-size:13px; font-weight:500;">Générer d'un coup :</span>
             <input type="number" id="batchCount" value="5" min="1" max="50" style="width:70px" />
-            <span style="font-size:13px; color:var(--muted);">${isGeopo ? 'parties supplémentaires' : 'exercices supplémentaires'}</span>
-            <button class="btn" id="generateBatchBtn">Créer la liste</button>
+            <span style="font-size:13px; color:var(--muted);">${isGeopo ? 'cours supplémentaires' : 'exercices supplémentaires'}</span>
+            <button class="btn" id="generateBatchBtn">Créer</button>
           </div>
         </div>
       `;
-
-      document.getElementById('activeTdSubjectSelect').addEventListener('change', (e) => {
-        sheet.subject = e.target.value;
-        saveState();
-        renderTdSidebar();
-        renderTdMain();
-        renderTodoBoard();
-      });
 
       document.getElementById('activeTdTitleInput').addEventListener('input', (e) => {
         sheet.title = e.target.value;
@@ -2864,14 +2826,24 @@
         const nextNum = sheet.exercises.length + 1;
         sheet.exercises.push({
           id: 'ex_' + Date.now(),
-          num: isGeopo ? `${nextNum}. Nouvelle partie` : `Exercice ${nextNum}`,
+          num: isGeopo ? `Cours ${nextNum}` : `Exercice ${nextNum}`,
           status: 'todo',
           polycopie: false,
           score: '',
           toReview: false,
           note: '',
           expanded: false,
-          subExercises: []
+          subExercises: isGeopo
+            ? GEOPO_SUBS.map((s, i) => ({
+                id: `sub_${Date.now()}_${i}`,
+                num: s,
+                status: 'todo',
+                polycopie: false,
+                score: '',
+                toReview: false,
+                note: ''
+              }))
+            : []
         });
         saveState();
         renderTdSidebar();
@@ -2885,7 +2857,7 @@
         for (let i = 0; i < n; i++) {
           sheet.exercises.push({
             id: 'ex_' + Date.now() + '_' + i,
-            num: isGeopo ? `${startIdx + i}. Partie ${startIdx + i}` : `Exercice ${startIdx + i}`,
+            num: isGeopo ? `Cours ${startIdx + i}` : `Exercice ${startIdx + i}`,
             status: 'todo',
             polycopie: false,
             score: '',
@@ -2911,7 +2883,7 @@
         tr.innerHTML = `
           <td>
             <div class="exo-title-cell">
-              <button type="button" class="expand-btn" title="${hasSubs ? 'Déplier / replier les sous-éléments' : 'Aucun sous-élément'}">
+              <button type="button" class="expand-btn" title="${hasSubs ? 'Déplier / replier' : 'Aucun sous-élément'}">
                 ${hasSubs ? (exo.expanded ? '▾' : '▸') : '•'}
               </button>
               <input type="text" class="exo-name-input" value="${exo.num}" />
@@ -2937,7 +2909,7 @@
           </td>
           <td>
             <div class="row-actions">
-              <button type="button" class="mini-add-sub" title="Ajouter une sous-question / sous-partie">+q</button>
+              <button type="button" class="mini-add-sub" title="Ajouter une sous-ligne">+q</button>
               <button type="button" class="cal-del" title="Supprimer cette ligne">×</button>
             </div>
           </td>
@@ -2997,7 +2969,7 @@
           const letter = String.fromCharCode(97 + exo.subExercises.length);
           exo.subExercises.push({
             id: 'sub_' + Date.now(),
-            num: isGeopo ? `${letter}) Sous-partie` : `Question ${letter})`,
+            num: isGeopo ? `Étape ${exo.subExercises.length + 1}` : `Question ${letter})`,
             status: 'todo',
             polycopie: exo.polycopie,
             score: '',
@@ -3123,7 +3095,8 @@
         try {
           const parsed = normalizeState(JSON.parse(ev.target.result));
           state = parsed;
-          activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
+          const firstOfSubj = state.tdSheets.find(s => s.subject === activeSubject);
+          activeTdId = firstOfSubj ? firstOfSubj.id : (state.tdSheets[0]?.id || null);
           saveState();
           renderAll();
         } catch {
