@@ -724,7 +724,7 @@
     .td-table {
       width: 100%;
       border-collapse: separate;
-      border-spacing: 0 8px;
+      border-spacing: 0 9px;
     }
     .td-table thead th {
       text-align: left;
@@ -751,12 +751,13 @@
       border-bottom-right-radius: 8px;
     }
 
-    /* Difficulté allégée */
+    /* Catégories colorées Maths & Géopolitique */
     tr.status-todo td { background-color: #ffffff; }
-    tr.status-ok td { background-color: #ecfdf5; border-color: #a7f3d0; }
-    tr.status-facile td { background-color: #f0fdf4; border-color: #bbf7d0; }
+    tr.status-parfait td { background-color: #eff6ff; border-color: #bfdbfe; }
+    tr.status-bien td, tr.status-acquis td { background-color: #f0fdf4; border-color: #bbf7d0; }
     tr.status-moyen td { background-color: #fefce8; border-color: #fde68a; }
-    tr.status-dur td { background-color: #fef2f2; border-color: #fecaca; }
+    tr.status-revoir td { background-color: #fef2f2; border-color: #fecaca; }
+    tr.status-ficher td { background-color: #fff7ed; border-color: #fed7aa; }
 
     /* Lignes principales dépliables & sous-questions */
     .exo-title-cell {
@@ -804,7 +805,6 @@
     .exo-name-input { font-weight: 600; background: rgba(255,255,255,0.85); }
     tr.sub-exo-row .exo-name-input { font-weight: 500; font-size: 13px; }
     .exo-note-input { background: rgba(255,255,255,0.85); }
-    .score-input { width: 66px !important; text-align: center; font-weight: 600; background: rgba(255,255,255,0.9); }
 
     .center-check-cell { text-align: center; }
     .poly-checkbox {
@@ -813,11 +813,11 @@
       cursor: pointer;
       accent-color: #2563eb;
     }
-    .review-checkbox {
+    .imp-checkbox {
       width: 17px;
       height: 17px;
       cursor: pointer;
-      accent-color: #dc2626;
+      accent-color: #d97706;
     }
     .row-actions {
       display: flex;
@@ -1104,25 +1104,31 @@
     const DAYS_NAMES = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
     const DAYS_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 
-    // Échelle de difficulté allégée
-    const STATUS_OPTIONS = [
+    // Catégories Maths : Parfait (bleu), Bien fait (vert), Moyen (jaune), À revoir (rouge)
+    const MATH_STATUS_OPTIONS = [
       { value: 'todo', label: '⚪ À faire' },
-      { value: 'ok', label: '✅ Acquis' },
-      { value: 'facile', label: '🟢 Facile' },
+      { value: 'parfait', label: '🔵 Parfait' },
+      { value: 'bien', label: '🟢 Bien fait' },
       { value: 'moyen', label: '🟡 Moyen' },
-      { value: 'dur', label: '🔴 Dur' }
+      { value: 'revoir', label: '🔴 À revoir' }
+    ];
+
+    // Statuts Géopolitique : À faire, À ficher, Acquis
+    const GEOPO_STATUS_OPTIONS = [
+      { value: 'todo', label: '⚪ À faire' },
+      { value: 'ficher', label: '🟠 À ficher' },
+      { value: 'acquis', label: '✅ Acquis' }
     ];
 
     const GEOPO_SUBS = ['Fichage & notions', 'Exemples & chiffres', 'Sujets types'];
 
-    // Catalogue pré-rempli Maths + Géopolitique (exactement d'après tes PDFs)
+    // Catalogue pré-rempli Maths + Géopolitique (1 États-Unis, 2 Amérique Latine, 3 Europe)
     const RAW_TD_CATALOG = [
       // --- MATHS ---
       {
         id: 'td_alg_lagrange',
         subject: 'Maths',
         title: 'TD Alg-Lagrange — Interpolation',
-        defaultScore: '7,5',
         exos: [
           { n: 1, title: "Cinq outils d'interpolation", subs: ['a) (01)', 'b) (02)', 'c) (03)', 'd) (04)', 'e) (05)'] },
           { n: 2, title: 'Connexions entre les outils', subs: ['1. Préliminaire', '2. (01) ⇒ autres', '3. (02) ⇒ autres', '4. (03) ⇒ autres', '5. (04) ⇒ autres', '6. (05) ⇒ autres'] }
@@ -1360,21 +1366,14 @@
         ]
       },
 
-      // --- GÉOPOLITIQUE (5 tableaux complets d'après tes captures) ---
+      // --- GÉOPOLITIQUE : 1 États-Unis, 2 Amérique Latine, 3 Europe (+ DM & DS) ---
       {
-        id: 'geopo_accueil',
+        id: 'geopo_1_usa',
         subject: 'Géopolitique',
-        title: '01 — Accueil & Approche géopolitique',
+        title: '1 — États-Unis',
         customRows: [
           { label: "Introduction : le monde aujourd'hui approche géopolitique", subs: GEOPO_SUBS },
-          { label: 'Accueil EGG2 2026-2027', subs: [] }
-        ]
-      },
-      {
-        id: 'geopo_ameriques',
-        subject: 'Géopolitique',
-        title: '02 — Amériques (États-Unis)',
-        customRows: [
+          { label: 'Accueil EGG2 2026-2027', subs: [] },
           { label: 'Cours 1 — Introduction à la puissance des États-Unis', subs: GEOPO_SUBS },
           { label: "Cours 1' — Introduction", subs: GEOPO_SUBS },
           { label: 'Cours 2 — La puissance américaine dans un monde multipolaire', subs: GEOPO_SUBS },
@@ -1392,9 +1391,9 @@
         ]
       },
       {
-        id: 'geopo_aml',
+        id: 'geopo_2_aml',
         subject: 'Géopolitique',
-        title: '03 — Amérique Latine (AML)',
+        title: '2 — Amérique Latine',
         customRows: [
           { label: 'Cours 1 — Héritage colonial', subs: GEOPO_SUBS },
           { label: "Cours 2 — Développement d'un continent extraverti et dépendant", subs: GEOPO_SUBS },
@@ -1404,9 +1403,9 @@
         ]
       },
       {
-        id: 'geopo_europe',
+        id: 'geopo_3_europe',
         subject: 'Géopolitique',
-        title: '04 — Europe',
+        title: '3 — Europe',
         customRows: [
           { label: "Cours 1 — Les défis de l'intégration européenne au XXIème siècle", subs: GEOPO_SUBS },
           { label: "Cours 2 — L'Union européenne et la démocratie", subs: GEOPO_SUBS },
@@ -1421,9 +1420,9 @@
         ]
       },
       {
-        id: 'geopo_dm_ds',
+        id: 'geopo_4_dm_ds',
         subject: 'Géopolitique',
-        title: '05 — DM & DS Géopolitique',
+        title: '4 — DM & DS Géopolitique',
         customRows: [
           { label: 'DM1 — Crises énergétiques : frein ou moteur du développement durable', subs: ['Problématique & plan', 'Reprise corrigé'] },
           { label: 'DS1 Sujet 1 — Le renouveau des frontières, menace de la mondialisation', subs: ['Problématique & plan', 'Reprise corrigé'] },
@@ -1446,8 +1445,7 @@
               num: r.label,
               status: 'todo',
               polycopie: false,
-              score: '',
-              toReview: false,
+              important: false,
               note: '',
               expanded: false,
               subExercises: (r.subs || []).map((sLabel, sIdx) => ({
@@ -1455,8 +1453,7 @@
                 num: sLabel,
                 status: 'todo',
                 polycopie: false,
-                score: '',
-                toReview: false,
+                important: false,
                 note: ''
               }))
             }))
@@ -1472,8 +1469,7 @@
             num: `Exercice ${ex.n}${ex.title ? ' — ' + ex.title : ''}`,
             status: 'todo',
             polycopie: false,
-            score: td.defaultScore || '',
-            toReview: false,
+            important: false,
             note: '',
             expanded: false,
             subExercises: ex.subs.map((subLabel, idx) => ({
@@ -1481,8 +1477,7 @@
               num: `Question ${subLabel}`,
               status: 'todo',
               polycopie: false,
-              score: td.defaultScore || '',
-              toReview: false,
+              important: false,
               note: ''
             }))
           }))
@@ -1565,19 +1560,24 @@
       return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
     }
 
-    function mapLegacyStatus(st) {
-      if (['skip', 'parfait', 'done'].includes(st)) return 'ok';
-      if (['bien'].includes(st)) return 'facile';
-      if (['indic', 'help'].includes(st)) return 'moyen';
-      if (['extdur', 'redo'].includes(st)) return 'dur';
-      if (['todo', 'ok', 'facile', 'moyen', 'dur'].includes(st)) return st;
-      return 'todo';
+    function mapStatusForSubject(st, isGeopo) {
+      if (isGeopo) {
+        if (['ok', 'parfait', 'bien', 'facile', 'done', 'acquis'].includes(st)) return 'acquis';
+        if (['ficher', 'moyen', 'revoir', 'dur'].includes(st)) return 'ficher';
+        return 'todo';
+      } else {
+        if (['parfait', 'skip'].includes(st)) return 'parfait';
+        if (['bien', 'ok', 'facile', 'done'].includes(st)) return 'bien';
+        if (['moyen', 'indic', 'help'].includes(st)) return 'moyen';
+        if (['revoir', 'dur', 'extdur', 'redo'].includes(st)) return 'revoir';
+        return 'todo';
+      }
     }
 
     function inferSubject(sheet) {
       if (sheet.subject === 'Géopolitique') return 'Géopolitique';
       const t = (sheet.title || '').toLowerCase();
-      if (t.includes('géopo') || t.includes('geopo') || t.includes('amérique') || t.includes('europe') || t.includes('aml') || t.includes('mondialisation')) return 'Géopolitique';
+      if (t.includes('géopo') || t.includes('geopo') || t.includes('états-unis') || t.includes('amérique') || t.includes('europe') || t.includes('aml')) return 'Géopolitique';
       return 'Maths';
     }
 
@@ -1594,19 +1594,19 @@
       }
       s.tdSheets.forEach(sheet => {
         sheet.subject = inferSubject(sheet);
+        const isGeopo = sheet.subject === 'Géopolitique';
         sheet.exercises.forEach(ex => {
-          if (ex.status === 'redo') ex.toReview = true;
-          ex.status = mapLegacyStatus(ex.status);
+          if (ex.toReview && !isGeopo) ex.status = 'revoir';
+          ex.status = mapStatusForSubject(ex.status, isGeopo);
           if (typeof ex.polycopie === 'undefined') ex.polycopie = false;
-          if (typeof ex.score === 'undefined') ex.score = '';
-          if (typeof ex.toReview === 'undefined') ex.toReview = false;
+          if (typeof ex.important === 'undefined') ex.important = false;
           if (typeof ex.expanded === 'undefined') ex.expanded = false;
           if (!Array.isArray(ex.subExercises)) ex.subExercises = [];
           ex.subExercises.forEach(sub => {
-            sub.status = mapLegacyStatus(sub.status);
+            if (sub.toReview && !isGeopo) sub.status = 'revoir';
+            sub.status = mapStatusForSubject(sub.status, isGeopo);
             if (typeof sub.polycopie === 'undefined') sub.polycopie = false;
-            if (typeof sub.score === 'undefined') sub.score = '';
-            if (typeof sub.toReview === 'undefined') sub.toReview = false;
+            if (typeof sub.important === 'undefined') sub.important = false;
             if (typeof sub.note === 'undefined') sub.note = '';
           });
         });
@@ -2237,12 +2237,20 @@
     });
 
     // --- PARTIE 2 : TO-DO LIST INTERCONNECTÉE AVEC SOUS-ONGLETS ---
+    // Remontent ici : Maths ("revoir" OU "important") et Géopolitique ("ficher")
     function getReviewItemsForSheet(sheet) {
+      const isGeopo = sheet.subject === 'Géopolitique';
       const list = [];
+
+      const shouldInclude = (item) => {
+        if (isGeopo) return item.status === 'ficher';
+        return item.status === 'revoir' || Boolean(item.important);
+      };
+
       sheet.exercises.forEach(ex => {
-        if (ex.toReview) list.push({ item: ex, label: ex.num });
+        if (shouldInclude(ex)) list.push({ item: ex, label: ex.num, isGeopo });
         (ex.subExercises || []).forEach(sub => {
-          if (sub.toReview) list.push({ item: sub, label: `${ex.num} › ${sub.num}` });
+          if (shouldInclude(sub)) list.push({ item: sub, label: `${ex.num} › ${sub.num}`, isGeopo });
         });
       });
       return list;
@@ -2534,7 +2542,7 @@
           <div class="todo-card-header">
             <div>
               <h3>Points à revoir (Maths & Géopolitique)</h3>
-              <div class="todo-subtitle">Synchronisé automatiquement avec la case « À revoir » de tes Tableaux</div>
+              <div class="todo-subtitle">Maths : « À revoir » ou « Important » · Géopo : « À ficher »</div>
             </div>
           </div>
           <div class="todo-list-items" id="reviewList"></div>
@@ -2550,7 +2558,7 @@
           .filter(group => group.entries.length > 0);
 
         if (sheetsWithReview.length === 0) {
-          reviewList.innerHTML = `<div class="todo-subtitle">Aucun élément coché « À revoir » dans tes tableaux.</div>`;
+          reviewList.innerHTML = `<div class="todo-subtitle">Rien à revoir ou à ficher pour le moment.</div>`;
         } else {
           sheetsWithReview.forEach(group => {
             const box = document.createElement('div');
@@ -2569,22 +2577,30 @@
               renderTdMain();
             });
 
-            group.entries.forEach(({ item, label }) => {
-              const statusObj = STATUS_OPTIONS.find(s => s.value === item.status);
+            group.entries.forEach(({ item, label, isGeopo }) => {
+              const opts = isGeopo ? GEOPO_STATUS_OPTIONS : MATH_STATUS_OPTIONS;
+              const statusObj = opts.find(s => s.value === item.status);
               const row = document.createElement('div');
               row.className = 'review-exo-item';
               row.innerHTML = `
                 <div style="flex:1;">
-                  <strong>${label}</strong> · <span>${statusObj ? statusObj.label : ''}</span>
-                  ${item.score ? ` · <span class="badge-tag">${item.score}</span>` : ''}
+                  <strong>${label}</strong>
+                  ${item.important && !isGeopo ? ` · <span class="badge-tag badge-amber">★ Important</span>` : ''}
+                  ${statusObj && item.status !== 'todo' ? ` · <span>${statusObj.label}</span>` : ''}
                   ${item.note ? `<div style="color:var(--muted); font-size:11px;">${item.note}</div>` : ''}
                 </div>
-                <button class="btn btn-sm" title="Marquer comme revu">✓ Revu</button>
+                <button class="btn btn-sm" title="Valider comme fait">✓ Fait</button>
               `;
               row.querySelector('button').addEventListener('click', () => {
-                item.toReview = false;
+                if (isGeopo) {
+                  item.status = 'acquis';
+                } else {
+                  item.important = false;
+                  if (item.status === 'revoir') item.status = 'bien';
+                }
                 saveState();
                 renderTodoBoard();
+                renderTdSidebar();
                 renderTdMain();
               });
               box.appendChild(row);
@@ -2620,7 +2636,10 @@
       const filteredSheets = state.tdSheets.filter(s => s.subject === activeSubject);
 
       filteredSheets.forEach((sheet, idx) => {
-        const done = sheet.exercises.filter(e => ['ok', 'facile'].includes(e.status)).length;
+        const isGeopo = sheet.subject === 'Géopolitique';
+        const done = isGeopo
+          ? sheet.exercises.filter(e => e.status === 'acquis').length
+          : sheet.exercises.filter(e => ['parfait', 'bien'].includes(e.status)).length;
         const total = sheet.exercises.length;
 
         const item = document.createElement('div');
@@ -2699,8 +2718,7 @@
                 num: 'Cours 1',
                 status: 'todo',
                 polycopie: false,
-                score: '',
-                toReview: false,
+                important: false,
                 note: '',
                 expanded: false,
                 subExercises: GEOPO_SUBS.map((s, idx) => ({
@@ -2708,14 +2726,13 @@
                   num: s,
                   status: 'todo',
                   polycopie: false,
-                  score: '',
-                  toReview: false,
+                  important: false,
                   note: ''
                 }))
               }
             ]
           : [
-              { id: 'ex_' + Date.now() + '_1', num: 'Exercice 1', status: 'todo', polycopie: false, score: '', toReview: false, note: '', expanded: false, subExercises: [] }
+              { id: 'ex_' + Date.now() + '_1', num: 'Exercice 1', status: 'todo', polycopie: false, important: false, note: '', expanded: false, subExercises: [] }
             ]
       };
       state.tdSheets.push(newSheet);
@@ -2761,10 +2778,54 @@
       }
 
       const isGeopo = sheet.subject === 'Géopolitique';
-      const countOk = sheet.exercises.filter(e => ['ok', 'facile'].includes(e.status)).length;
-      const countPoly = sheet.exercises.filter(e => e.polycopie).length;
-      const countHard = sheet.exercises.filter(e => e.status === 'dur').length;
-      const countReview = getReviewItemsForSheet(sheet).length;
+      const statusOptions = isGeopo ? GEOPO_STATUS_OPTIONS : MATH_STATUS_OPTIONS;
+
+      // Statistiques adaptées à Maths ou Géopolitique
+      let statsHtml = '';
+      if (isGeopo) {
+        const countAcquis = sheet.exercises.filter(e => e.status === 'acquis').length;
+        const countFicher = sheet.exercises.filter(e => e.status === 'ficher').length;
+        const countTodo = sheet.exercises.filter(e => e.status === 'todo').length;
+        statsHtml = `
+          <span class="stat-badge" style="background:#dcfce7; border-color:#86efac;">✅ Acquis : ${countAcquis}/${sheet.exercises.length}</span>
+          <span class="stat-badge" style="background:#ffedd5; border-color:#fdba74; color:#c2410c;">🟠 À ficher : ${countFicher}</span>
+          <span class="stat-badge">⚪ À faire : ${countTodo}</span>
+        `;
+      } else {
+        const countParfait = sheet.exercises.filter(e => e.status === 'parfait').length;
+        const countBien = sheet.exercises.filter(e => e.status === 'bien').length;
+        const countMoyen = sheet.exercises.filter(e => e.status === 'moyen').length;
+        const countRevoir = sheet.exercises.filter(e => e.status === 'revoir').length;
+        const countImp = sheet.exercises.filter(e => e.important).length;
+        statsHtml = `
+          <span class="stat-badge" style="background:#dbeafe; border-color:#93c5fd; color:#1d4ed8;">🔵 Parfait : ${countParfait}</span>
+          <span class="stat-badge" style="background:#dcfce7; border-color:#86efac;">🟢 Bien fait : ${countBien}</span>
+          <span class="stat-badge" style="background:#fef9c3; border-color:#fde047;">🟡 Moyen : ${countMoyen}</span>
+          <span class="stat-badge" style="background:#fee2e2; border-color:#fca5a5;">🔴 À revoir : ${countRevoir}</span>
+          <span class="stat-badge" style="background:#fef3c7; border-color:#fcd34d; color:#b45309;">★ Importants : ${countImp}</span>
+        `;
+      }
+
+      // En-têtes de colonnes spécifiques Maths vs Géopolitique
+      const tableHeadHtml = isGeopo
+        ? `
+          <tr>
+            <th style="width:360px">Cours / Étape</th>
+            <th style="width:140px">Statut</th>
+            <th>Remarque</th>
+            <th style="width:58px"></th>
+          </tr>
+        `
+        : `
+          <tr>
+            <th style="width:310px">Exercice / Sous-question</th>
+            <th style="width:74px; text-align:center;">Polycopié</th>
+            <th style="width:135px">Catégorie</th>
+            <th style="width:78px; text-align:center;">Important</th>
+            <th>Remarque</th>
+            <th style="width:58px"></th>
+          </tr>
+        `;
 
       container.innerHTML = `
         <div class="cal-toolbar">
@@ -2775,25 +2836,10 @@
           </div>
         </div>
         <div class="td-content">
-          <div class="td-stats">
-            <span class="stat-badge" style="background:#dcfce7; border-color:#86efac;">Acquis / Facile : ${countOk}/${sheet.exercises.length}</span>
-            <span class="stat-badge" style="background:#dbeafe; border-color:#93c5fd; color:#1d4ed8;">Polycopié : ${countPoly}</span>
-            <span class="stat-badge" style="background:#fee2e2; border-color:#fca5a5;">Durs : ${countHard}</span>
-            <span class="stat-badge" style="background:#fff1f2; border-color:#fda4af; color:#be123c;">À revoir : ${countReview}</span>
-          </div>
+          <div class="td-stats">${statsHtml}</div>
 
           <table class="td-table">
-            <thead>
-              <tr>
-                <th style="width:285px">${isGeopo ? 'Cours / Étape' : 'Exercice / Sous-question'}</th>
-                <th style="width:74px; text-align:center;">Polycopié</th>
-                <th style="width:130px">${isGeopo ? 'Maîtrise' : 'Difficulté'}</th>
-                <th style="width:74px; text-align:center;">Note</th>
-                <th style="width:72px; text-align:center;">À revoir</th>
-                <th>Remarque</th>
-                <th style="width:58px"></th>
-              </tr>
-            </thead>
+            <thead>${tableHeadHtml}</thead>
             <tbody id="tdTableBody"></tbody>
           </table>
 
@@ -2829,8 +2875,7 @@
           num: isGeopo ? `Cours ${nextNum}` : `Exercice ${nextNum}`,
           status: 'todo',
           polycopie: false,
-          score: '',
-          toReview: false,
+          important: false,
           note: '',
           expanded: false,
           subExercises: isGeopo
@@ -2839,8 +2884,7 @@
                 num: s,
                 status: 'todo',
                 polycopie: false,
-                score: '',
-                toReview: false,
+                important: false,
                 note: ''
               }))
             : []
@@ -2860,8 +2904,7 @@
             num: isGeopo ? `Cours ${startIdx + i}` : `Exercice ${startIdx + i}`,
             status: 'todo',
             polycopie: false,
-            score: '',
-            toReview: false,
+            important: false,
             note: '',
             expanded: false,
             subExercises: []
@@ -2874,46 +2917,73 @@
 
       const tbody = document.getElementById('tdTableBody');
 
+      function buildRowCells(item, isMain, hasSubs, expanded) {
+        const titleCell = `
+          <td>
+            <div class="exo-title-cell">
+              ${isMain
+                ? `<button type="button" class="expand-btn" title="${hasSubs ? 'Déplier / replier' : 'Aucun sous-élément'}">${hasSubs ? (expanded ? '▾' : '▸') : '•'}</button>`
+                : `<span class="sub-indent">↳</span>`
+              }
+              <input type="text" class="exo-name-input" value="${item.num}" />
+              ${isMain && hasSubs ? `<span class="sub-count-pill">${item.subExercises.length}</span>` : ''}
+            </div>
+          </td>
+        `;
+
+        const statusCell = `
+          <td>
+            <select class="status-select">
+              ${statusOptions.map(opt => `<option value="${opt.value}" ${item.status === opt.value ? 'selected' : ''}>${opt.label}</option>`).join('')}
+            </select>
+          </td>
+        `;
+
+        const noteCell = `
+          <td>
+            <input type="text" class="exo-note-input" value="${item.note || ''}" placeholder="Remarque..." />
+          </td>
+        `;
+
+        const actionsCell = isMain
+          ? `
+            <td>
+              <div class="row-actions">
+                <button type="button" class="mini-add-sub" title="Ajouter une sous-ligne">+q</button>
+                <button type="button" class="cal-del" title="Supprimer cette ligne">×</button>
+              </div>
+            </td>
+          `
+          : `
+            <td style="text-align:right;">
+              <button type="button" class="cal-del" title="Supprimer cette ligne">×</button>
+            </td>
+          `;
+
+        if (isGeopo) {
+          return titleCell + statusCell + noteCell + actionsCell;
+        }
+
+        const polyCell = `
+          <td class="center-check-cell">
+            <input type="checkbox" class="poly-checkbox" ${item.polycopie ? 'checked' : ''} title="Présent dans le polycopié" />
+          </td>
+        `;
+        const impCell = `
+          <td class="center-check-cell">
+            <input type="checkbox" class="imp-checkbox" ${item.important ? 'checked' : ''} title="Marquer comme important (apparaît dans la To-Do List)" />
+          </td>
+        `;
+        return titleCell + polyCell + statusCell + impCell + noteCell + actionsCell;
+      }
+
       sheet.exercises.forEach(exo => {
         const subs = exo.subExercises || [];
         const hasSubs = subs.length > 0;
 
         const tr = document.createElement('tr');
         tr.className = 'status-' + exo.status;
-        tr.innerHTML = `
-          <td>
-            <div class="exo-title-cell">
-              <button type="button" class="expand-btn" title="${hasSubs ? 'Déplier / replier' : 'Aucun sous-élément'}">
-                ${hasSubs ? (exo.expanded ? '▾' : '▸') : '•'}
-              </button>
-              <input type="text" class="exo-name-input" value="${exo.num}" />
-              ${hasSubs ? `<span class="sub-count-pill">${subs.length}</span>` : ''}
-            </div>
-          </td>
-          <td class="center-check-cell">
-            <input type="checkbox" class="poly-checkbox" ${exo.polycopie ? 'checked' : ''} title="Présent dans le polycopié" />
-          </td>
-          <td>
-            <select class="status-select">
-              ${STATUS_OPTIONS.map(opt => `<option value="${opt.value}" ${exo.status === opt.value ? 'selected' : ''}>${opt.label}</option>`).join('')}
-            </select>
-          </td>
-          <td style="text-align:center;">
-            <input type="text" class="score-input" value="${exo.score || ''}" placeholder="—" />
-          </td>
-          <td class="center-check-cell">
-            <input type="checkbox" class="review-checkbox" ${exo.toReview ? 'checked' : ''} title="Envoyer vers la To-Do List (Points à revoir)" />
-          </td>
-          <td>
-            <input type="text" class="exo-note-input" value="${exo.note || ''}" placeholder="Remarque..." />
-          </td>
-          <td>
-            <div class="row-actions">
-              <button type="button" class="mini-add-sub" title="Ajouter une sous-ligne">+q</button>
-              <button type="button" class="cal-del" title="Supprimer cette ligne">×</button>
-            </div>
-          </td>
-        `;
+        tr.innerHTML = buildRowCells(exo, true, hasSubs, exo.expanded);
 
         tr.querySelector('.expand-btn').addEventListener('click', () => {
           if (!hasSubs) return;
@@ -2928,32 +2998,28 @@
           renderTodoBoard();
         });
 
-        tr.querySelector('.poly-checkbox').addEventListener('change', (e) => {
-          exo.polycopie = e.target.checked;
-          if (exo.subExercises) {
-            exo.subExercises.forEach(s => s.polycopie = e.target.checked);
-          }
-          saveState();
-          renderTdMain();
-        });
+        if (!isGeopo) {
+          tr.querySelector('.poly-checkbox').addEventListener('change', (e) => {
+            exo.polycopie = e.target.checked;
+            if (exo.subExercises) {
+              exo.subExercises.forEach(s => s.polycopie = e.target.checked);
+            }
+            saveState();
+            renderTdMain();
+          });
+
+          tr.querySelector('.imp-checkbox').addEventListener('change', (e) => {
+            exo.important = e.target.checked;
+            saveState();
+            renderTdMain();
+            renderTodoBoard();
+          });
+        }
 
         tr.querySelector('.status-select').addEventListener('change', (e) => {
           exo.status = e.target.value;
           saveState();
           renderTdSidebar();
-          renderTdMain();
-          renderTodoBoard();
-        });
-
-        tr.querySelector('.score-input').addEventListener('input', (e) => {
-          exo.score = e.target.value;
-          saveState();
-          renderTodoBoard();
-        });
-
-        tr.querySelector('.review-checkbox').addEventListener('change', (e) => {
-          exo.toReview = e.target.checked;
-          saveState();
           renderTdMain();
           renderTodoBoard();
         });
@@ -2972,8 +3038,7 @@
             num: isGeopo ? `Étape ${exo.subExercises.length + 1}` : `Question ${letter})`,
             status: 'todo',
             polycopie: exo.polycopie,
-            score: '',
-            toReview: false,
+            important: false,
             note: ''
           });
           exo.expanded = true;
@@ -2995,34 +3060,7 @@
           subs.forEach(sub => {
             const subTr = document.createElement('tr');
             subTr.className = 'sub-exo-row status-' + sub.status;
-            subTr.innerHTML = `
-              <td>
-                <div class="exo-title-cell">
-                  <span class="sub-indent">↳</span>
-                  <input type="text" class="exo-name-input" value="${sub.num}" />
-                </div>
-              </td>
-              <td class="center-check-cell">
-                <input type="checkbox" class="poly-checkbox" ${sub.polycopie ? 'checked' : ''} title="Présent dans le polycopié" />
-              </td>
-              <td>
-                <select class="status-select">
-                  ${STATUS_OPTIONS.map(opt => `<option value="${opt.value}" ${sub.status === opt.value ? 'selected' : ''}>${opt.label}</option>`).join('')}
-                </select>
-              </td>
-              <td style="text-align:center;">
-                <input type="text" class="score-input" value="${sub.score || ''}" placeholder="—" />
-              </td>
-              <td class="center-check-cell">
-                <input type="checkbox" class="review-checkbox" ${sub.toReview ? 'checked' : ''} title="Envoyer vers la To-Do List (Points à revoir)" />
-              </td>
-              <td>
-                <input type="text" class="exo-note-input" value="${sub.note || ''}" placeholder="Note..." />
-              </td>
-              <td style="text-align:right;">
-                <button type="button" class="cal-del" title="Supprimer cette ligne">×</button>
-              </td>
-            `;
+            subTr.innerHTML = buildRowCells(sub, false, false, false);
 
             subTr.querySelector('.exo-name-input').addEventListener('input', (e) => {
               sub.num = e.target.value;
@@ -3030,26 +3068,22 @@
               renderTodoBoard();
             });
 
-            subTr.querySelector('.poly-checkbox').addEventListener('change', (e) => {
-              sub.polycopie = e.target.checked;
-              saveState();
-            });
+            if (!isGeopo) {
+              subTr.querySelector('.poly-checkbox').addEventListener('change', (e) => {
+                sub.polycopie = e.target.checked;
+                saveState();
+              });
+
+              subTr.querySelector('.imp-checkbox').addEventListener('change', (e) => {
+                sub.important = e.target.checked;
+                saveState();
+                renderTdMain();
+                renderTodoBoard();
+              });
+            }
 
             subTr.querySelector('.status-select').addEventListener('change', (e) => {
               sub.status = e.target.value;
-              saveState();
-              renderTdMain();
-              renderTodoBoard();
-            });
-
-            subTr.querySelector('.score-input').addEventListener('input', (e) => {
-              sub.score = e.target.value;
-              saveState();
-              renderTodoBoard();
-            });
-
-            subTr.querySelector('.review-checkbox').addEventListener('change', (e) => {
-              sub.toReview = e.target.checked;
               saveState();
               renderTdMain();
               renderTodoBoard();
