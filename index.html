@@ -1,2841 +1,389 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <title>Espace Prépa — Organisation</title>
-  <style>
-    :root {
-      --bg: #f7f8fa;
-      --surface: #ffffff;
-      --border: #e2e5ec;
-      --text: #1e232c;
-      --muted: #68707e;
-      --accent: #2563eb;
-      --hour-height: 48px;
-    }
+<style>
+  .td-wrap { max-width: 960px; margin: 16px auto; font-family: system-ui, -apple-system, sans-serif; color: #1f2937; }
+  .td-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .td-select { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; font-weight: 600; background: #fff; }
+  .td-stats { font-size: 13px; color: #6b7280; }
+  .td-tbl { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; font-size: 14px; }
+  .td-tbl th { background: #f3f4f6; padding: 9px 10px; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: #4b5563; border-bottom: 1px solid #e5e7eb; }
+  .td-tbl td { padding: 8px 10px; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
+  .exo-row { background: #fafafa; font-weight: 600; cursor: pointer; user-select: none; }
+  .exo-row:hover { background: #f3f4f6; }
+  .sub-row { display: none; background: #fff; }
+  .sub-row.open { display: table-row; }
+  .sub-row td:first-child { padding-left: 28px; font-weight: 400; color: #374151; }
+  .td-arrow { display: inline-block; width: 16px; color: #6b7280; }
+  .td-poly { width: 16px; height: 16px; accent-color: #2563eb; cursor: pointer; }
+  .td-diff { padding: 4px 6px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; background: #fff; }
+  .td-note { width: 78px; padding: 4px 7px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+  .td-note:focus, .td-diff:focus { outline: none; border-color: #2563eb; }
+  .badge-count { font-size: 11px; font-weight: 500; color: #6b7280; margin-left: 6px; }
+</style>
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      line-height: 1.4;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* Barre supérieure et onglets principaux */
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0 20px;
-      height: 54px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-    }
-    .brand {
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: -0.01em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .tabs {
-      display: flex;
-      gap: 6px;
-      height: 100%;
-      align-items: flex-end;
-    }
-    .tab-btn {
-      background: none;
-      border: none;
-      border-bottom: 2px solid transparent;
-      padding: 14px 16px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--muted);
-      cursor: pointer;
-      transition: color 0.15s, border-color 0.15s;
-    }
-    .tab-btn:hover { color: var(--text); }
-    .tab-btn.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-      font-weight: 600;
-    }
-
-    .backup-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .sync-status {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      cursor: pointer;
-    }
-    .sync-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #94a3b8;
-    }
-    .sync-dot.ok { background: #10b981; }
-    .sync-dot.busy { background: #f59e0b; }
-    .sync-dot.err { background: #ef4444; }
-
-    button.btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    button.btn:hover { background: var(--bg); }
-    button.btn-sm {
-      padding: 3px 8px;
-      font-size: 12px;
-    }
-    button.btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    button.btn-primary:hover { opacity: 0.92; background: var(--accent); }
-    button.btn-danger {
-      color: #dc2626;
-      border-color: #fecaca;
-    }
-    button.btn-danger:hover { background: #fef2f2; }
-
-    /* Contenu principal */
-    main {
-      flex: 1;
-      overflow: hidden;
-      display: flex;
-    }
-    .tab-panel {
-      display: none;
-      width: 100%;
-      height: 100%;
-    }
-    .tab-panel.active {
-      display: flex;
-    }
-
-    /* Barre latérale commune */
-    .sidebar {
-      width: 260px;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      overflow-y: auto;
-      flex-shrink: 0;
-    }
-    .sidebar h2 {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .cal-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .cal-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 8px;
-      border-radius: 6px;
-      background: var(--bg);
-      cursor: pointer;
-    }
-    .cal-item.selected {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-    }
-    .cal-item label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      flex: 1;
-      font-weight: 500;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .cal-item input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-    }
-    .cal-del {
-      background: none;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 14px;
-      padding: 0 4px;
-    }
-    .cal-del:hover { color: #dc2626; }
-
-    .new-cal-form {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-    .new-cal-row {
-      display: flex;
-      gap: 6px;
-    }
-    input[type="text"], input[type="password"], input[type="number"], input[type="date"], select, input[type="time"] {
-      width: 100%;
-      padding: 6px 9px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 13px;
-      background: var(--surface);
-      color: var(--text);
-    }
-    input[type="color"] {
-      width: 36px;
-      height: 31px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 2px;
-      background: var(--surface);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    /* Barre d'outils Calendrier (Navigation + Vues) */
-    .calendar-wrapper, .td-wrapper, .todo-wrapper {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      background: var(--surface);
-    }
-    .cal-toolbar {
-      padding: 10px 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface);
-      flex-wrap: wrap;
-    }
-    .cal-nav-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .cal-current-label {
-      font-weight: 700;
-      font-size: 15px;
-      min-width: 170px;
-      text-transform: capitalize;
-    }
-    .view-switcher {
-      display: inline-flex;
-      background: var(--bg);
-      padding: 3px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-    }
-    .view-btn {
-      background: none;
-      border: none;
-      padding: 4px 10px;
-      border-radius: 5px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .view-btn.active {
-      background: var(--surface);
-      color: var(--accent);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-    }
-
-    /* Grilles Jour & Semaine */
-    .grid-scroll {
-      flex: 1;
-      overflow-y: auto;
-      position: relative;
-    }
-    .grid-header {
-      display: grid;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-    .grid-header.week-cols { grid-template-columns: 56px repeat(7, 1fr); }
-    .grid-header.day-cols { grid-template-columns: 56px 1fr; }
-
-    .grid-header div {
-      padding: 8px 4px;
-      text-align: center;
-      font-weight: 600;
-      font-size: 12px;
-      border-left: 1px solid var(--border);
-    }
-    .grid-header div:first-child { border-left: none; }
-    .grid-header div.today-col-header {
-      background: #eff6ff;
-      color: var(--accent);
-    }
-
-    .grid-body {
-      display: grid;
-      position: relative;
-      height: calc(14 * var(--hour-height));
-    }
-    .grid-body.week-cols { grid-template-columns: 56px repeat(7, 1fr); }
-    .grid-body.day-cols { grid-template-columns: 56px 1fr; }
-
-    .time-col {
-      display: flex;
-      flex-direction: column;
-    }
-    .time-slot-label {
-      height: var(--hour-height);
-      text-align: right;
-      padding-right: 8px;
-      font-size: 11px;
-      color: var(--muted);
-      transform: translateY(-7px);
-    }
-    .day-col {
-      position: relative;
-      border-left: 1px solid var(--border);
-      background-image: linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-      background-size: 100% var(--hour-height);
-      cursor: cell;
-    }
-    .day-col.today-col {
-      background-color: #fafcff;
-    }
-
-    /* Événement sur la grille */
-    .event-block {
-      position: absolute;
-      border-radius: 5px;
-      padding: 4px 6px;
-      font-size: 12px;
-      color: #fff;
-      overflow: hidden;
-      cursor: pointer;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
-      border: 1px solid rgba(255,255,255,0.25);
-      transition: filter 0.1s;
-    }
-    .event-block:hover { filter: brightness(0.95); z-index: 5; }
-    .event-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .event-meta { font-size: 11px; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    /* Vue Mois */
-    .month-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      grid-auto-rows: minmax(105px, 1fr);
-      flex: 1;
-      overflow-y: auto;
-      border-top: 1px solid var(--border);
-    }
-    .month-day-header {
-      background: var(--bg);
-      padding: 8px;
-      text-align: center;
-      font-weight: 600;
-      font-size: 12px;
-      border-bottom: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-    }
-    .month-cell {
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      padding: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      cursor: pointer;
-      background: var(--surface);
-      overflow: hidden;
-    }
-    .month-cell:hover { background: #f8fafc; }
-    .month-cell.other-month { background: var(--bg); opacity: 0.55; }
-    .month-cell.today-cell { background: #eff6ff; }
-    .month-cell-num {
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-    .month-pill {
-      font-size: 11px;
-      color: #fff;
-      padding: 2px 5px;
-      border-radius: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Vue Année */
-    .year-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
-      padding: 20px;
-      overflow-y: auto;
-      flex: 1;
-    }
-    .mini-month {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      background: var(--surface);
-    }
-    .mini-month-title {
-      font-weight: 700;
-      font-size: 13px;
-      margin-bottom: 8px;
-      text-transform: capitalize;
-      color: var(--accent);
-      cursor: pointer;
-    }
-    .mini-month-days {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 2px;
-      text-align: center;
-      font-size: 11px;
-    }
-    .mini-day-lbl { color: var(--muted); font-weight: 600; }
-    .mini-day {
-      padding: 3px 0;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    .mini-day:hover { background: var(--bg); }
-    .mini-day.today-mini {
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-    }
-    .mini-day.has-dated {
-      font-weight: 700;
-      text-decoration: underline;
-      text-decoration-color: #d97706;
-    }
-
-    /* Sous-onglets To-Do List */
-    .subtabs-bar {
-      display: flex;
-      gap: 6px;
-      padding: 10px 20px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-      flex-shrink: 0;
-    }
-    .subtab-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      transition: all 0.15s;
-    }
-    .subtab-btn:hover { color: var(--text); border-color: #cbd5e1; }
-    .subtab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      font-weight: 600;
-    }
-    .subtab-count {
-      font-size: 11px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(0,0,0,0.08);
-    }
-    .subtab-btn.active .subtab-count {
-      background: rgba(255,255,255,0.22);
-      color: #fff;
-    }
-
-    /* Onglet To-Do List interconnecté */
-    .todo-board {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-      background: var(--bg);
-      display: grid;
-      grid-template-columns: repeat(2, minmax(320px, 1fr));
-      gap: 18px;
-      align-content: start;
-    }
-    .todo-board.single-view {
-      grid-template-columns: minmax(320px, 820px);
-      justify-content: center;
-    }
-    .todo-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .todo-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
-    .todo-card-header h3 { font-size: 15px; font-weight: 700; }
-    .todo-subtitle { font-size: 12px; color: var(--muted); }
-    .todo-form {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .todo-list-items {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .todo-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--bg);
-    }
-    .todo-row.done-row { opacity: 0.6; }
-    .todo-row.done-row .todo-text { text-decoration: line-through; }
-    .todo-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .todo-text { flex: 1; font-weight: 500; font-size: 13px; }
-    .badge-tag {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      color: #334155;
-      white-space: nowrap;
-    }
-    .badge-amber { background: #fef3c7; color: #b45309; }
-    .badge-blue { background: #dbeafe; color: #1d4ed8; }
-
-    /* Chronologie journalière */
-    .chrono-list {
-      position: relative;
-      padding-left: 18px;
-      border-left: 2px solid #cbd5e1;
-      margin-left: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .chrono-item {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-    }
-    .chrono-item::before {
-      content: "";
-      position: absolute;
-      left: -24px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      border: 2px solid var(--surface);
-    }
-    .chrono-item.done-row::before { background: #10b981; }
-    .chrono-item.done-row { opacity: 0.6; }
-    .chrono-item.done-row .todo-text { text-decoration: line-through; }
-
-    /* Bloc Exos à revoir par TD */
-    .review-td-group {
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .review-td-title {
-      font-weight: 700;
-      font-size: 13px;
-      color: var(--text);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .review-exo-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--surface);
-      padding: 6px 8px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      font-size: 12px;
-    }
-
-    /* Onglet Tableaux TD Maths (avec sous-questions dépliables & polycopié) */
-    .td-content {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-    }
-    .td-stats {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-    .stat-badge {
-      padding: 4px 9px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--bg);
-    }
-    .td-table {
-      width: 100%;
-      border-collapse: collapse;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    .td-table th {
-      background: var(--bg);
-      text-align: left;
-      padding: 9px 10px;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      border-bottom: 1px solid var(--border);
-    }
-    .td-table td {
-      padding: 7px 9px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-
-    /* Difficulté allégée */
-    tr.status-todo { background-color: #ffffff; }
-    tr.status-ok { background-color: #ecfdf5; }
-    tr.status-facile { background-color: #f0fdf4; }
-    tr.status-moyen { background-color: #fefce8; }
-    tr.status-dur { background-color: #fef2f2; }
-
-    /* Lignes principales dépliables & sous-questions */
-    .exo-title-cell {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .expand-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 24px;
-      height: 24px;
-      border-radius: 5px;
-      font-size: 11px;
-      cursor: pointer;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .expand-btn:hover { background: #e2e8f0; }
-    .sub-count-pill {
-      font-size: 11px;
-      color: var(--muted);
-      background: rgba(0,0,0,0.05);
-      padding: 1px 6px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    tr.sub-exo-row td:first-child {
-      padding-left: 34px;
-    }
-    .sub-indent {
-      color: var(--muted);
-      font-weight: 600;
-      margin-right: 4px;
-    }
-
-    .status-select { font-weight: 500; cursor: pointer; font-size: 12px; }
-    .exo-name-input { font-weight: 600; background: rgba(255,255,255,0.85); }
-    tr.sub-exo-row .exo-name-input { font-weight: 500; font-size: 12.5px; }
-    .exo-note-input { background: rgba(255,255,255,0.85); }
-    .score-input { width: 64px !important; text-align: center; font-weight: 600; background: rgba(255,255,255,0.9); }
-
-    .center-check-cell { text-align: center; }
-    .poly-checkbox {
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-      accent-color: #2563eb;
-    }
-    .review-checkbox {
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-      accent-color: #dc2626;
-    }
-    .row-actions {
-      display: flex;
-      gap: 3px;
-      justify-content: flex-end;
-    }
-    .mini-add-sub {
-      background: none;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      color: var(--muted);
-      font-size: 11px;
-      padding: 1px 5px;
-      cursor: pointer;
-    }
-    .mini-add-sub:hover { color: var(--accent); border-color: var(--accent); }
-
-    .batch-add-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-top: 14px;
-      padding: 12px;
-      background: var(--bg);
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-
-    .placeholder-box {
-      margin: auto;
-      text-align: center;
-      max-width: 420px;
-      padding: 32px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-    .placeholder-box h3 { margin-bottom: 8px; font-size: 16px; }
-    .placeholder-box p { color: var(--muted); font-size: 13px; }
-
-    /* Modales */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.35);
-      z-index: 50;
-      align-items: center;
-      justify-content: center;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface);
-      width: 390px;
-      max-width: 92vw;
-      border-radius: 10px;
-      padding: 20px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .modal h3 { font-size: 15px; margin-bottom: 4px; }
-    .form-group { display: flex; flex-direction: column; gap: 4px; }
-    .form-group label { font-size: 12px; font-weight: 600; color: var(--muted); }
-    .form-row { display: flex; gap: 10px; }
-    .modal-footer {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 8px;
-    }
-    .help-text {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.45;
-      background: var(--bg);
-      padding: 8px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
-
-    @media (max-width: 900px) {
-      .todo-board { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 768px) {
-      header { padding: 0 10px; height: auto; flex-wrap: wrap; gap: 6px; padding-top: 8px; padding-bottom: 6px; }
-      .tab-panel.active { flex-direction: column; overflow-y: auto; }
-      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 12px; }
-      .grid-scroll { overflow-x: auto; }
-      .grid-header.week-cols, .grid-body.week-cols { min-width: 720px; }
-    }
-  </style>
-</head>
-<body>
-
-  <header>
-    <div class="brand">Espace Prépa</div>
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="calendrier">Calendrier</button>
-      <button class="tab-btn" data-tab="todo">To-Do List</button>
-      <button class="tab-btn" data-tab="tableaux">Tableaux</button>
-    </nav>
-    <div class="backup-actions">
-      <div class="sync-status" id="openSyncBtn" title="Configurer ou forcer la synchronisation GitHub">
-        <span class="sync-dot" id="syncDot"></span>
-        <span id="syncText">Synchro off</span>
-      </div>
-      <button class="btn btn-sm" id="forcePullBtn" title="Actualiser depuis GitHub maintenant" style="display:none">↻</button>
-      <button class="btn btn-sm" id="exportBtn" title="Télécharger une copie JSON">Export</button>
-      <button class="btn btn-sm" id="importBtn" title="Charger un fichier JSON">Import</button>
-      <input type="file" id="importFile" accept=".json" style="display:none" />
-    </div>
-  </header>
-
-  <main>
-    <!-- ONGLET 1 : VRAI CALENDRIER DYNAMIQUE -->
-    <section id="tab-calendrier" class="tab-panel active">
-      <aside class="sidebar">
-        <div>
-          <h2>Mes emplois du temps</h2>
-          <div class="cal-list" id="calendarList"></div>
-          <form class="new-cal-form" id="newCalForm">
-            <div class="new-cal-row">
-              <input type="text" id="newCalName" placeholder="Ex: Khôlles, DS..." required />
-              <input type="color" id="newCalColor" value="#10b981" title="Couleur du calendrier" />
-            </div>
-            <button type="submit" class="btn">+ Créer un calque</button>
-          </form>
-        </div>
-      </aside>
-
-      <div class="calendar-wrapper">
-        <div class="cal-toolbar">
-          <div class="cal-nav-group">
-            <button class="btn btn-sm" id="prevPeriodBtn" title="Précédent">‹</button>
-            <button class="btn btn-sm" id="todayBtn">Aujourd'hui</button>
-            <button class="btn btn-sm" id="nextPeriodBtn" title="Suivant">›</button>
-            <span class="cal-current-label" id="calCurrentLabel"></span>
-          </div>
-
-          <div class="view-switcher">
-            <button class="view-btn" data-view="day">Jour</button>
-            <button class="view-btn active" data-view="week">Semaine</button>
-            <button class="view-btn" data-view="month">Mois</button>
-            <button class="view-btn" data-view="year">Année</button>
-          </div>
-
-          <div class="cal-toolbar-btns">
-            <button class="btn btn-sm" id="resetEdtBtn" title="Recharger les cours officiels de base">Réinit. cours</button>
-            <button class="btn btn-sm btn-primary" id="openNewEventBtn">+ Créneau</button>
-          </div>
-        </div>
-
-        <div id="calendarViewContainer" style="flex:1; display:flex; flex-direction:column; overflow:hidden;"></div>
-      </div>
-    </section>
-
-    <!-- ONGLET 2 : TO-DO LIST INTERCONNECTÉE AVEC SOUS-ONGLETS -->
-    <section id="tab-todo" class="tab-panel">
-      <div class="todo-wrapper">
-        <div class="subtabs-bar" id="todoSubtabsBar"></div>
-        <div class="todo-board" id="todoBoard"></div>
-      </div>
-    </section>
-
-    <!-- ONGLET 3 : TABLEAUX (SUIVI TD MATHS) -->
-    <section id="tab-tableaux" class="tab-panel">
-      <aside class="sidebar">
-        <div>
-          <h2>Mes feuilles de TD</h2>
-          <div class="cal-list" id="tdSheetList"></div>
-          <form class="new-cal-form" id="newTdForm">
-            <input type="text" id="newTdName" placeholder="Ex: TD 09 — ..." required />
-            <button type="submit" class="btn">+ Nouveau tableau TD</button>
-          </form>
-          <div style="margin-top:12px;">
-            <button type="button" class="btn btn-sm" id="loadCatalogTdBtn" style="width:100%;" title="Ajouter tous les TD pré-remplis manquants">
-              + Charger les TD pré-remplis
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      <div class="td-wrapper" id="tdMainArea"></div>
-    </section>
-  </main>
-
-  <!-- MODALE CRÉNEAU -->
-  <div class="modal-backdrop" id="eventModal">
-    <div class="modal">
-      <h3 id="modalTitle">Nouveau créneau</h3>
-      <input type="hidden" id="eventId" />
-      <div class="form-group">
-        <label>Intitulé (Matière / Activité)</label>
-        <input type="text" id="eventTitle" placeholder="Ex: Maths — Algèbre linéaire" required />
-      </div>
-      <div class="form-group">
-        <label>Emploi du temps (Calque)</label>
-        <select id="eventCalendar"></select>
-      </div>
-      <div class="form-group">
-        <label>Type de planification</label>
-        <select id="eventRecurrence">
-          <option value="dated">Date précise (uniquement ce jour)</option>
-          <option value="weekly">Répéter chaque semaine (emploi du temps)</option>
-        </select>
-      </div>
-      <div class="form-group" id="eventDateGroup">
-        <label>Date</label>
-        <input type="date" id="eventDate" />
-      </div>
-      <div class="form-group" id="eventDayGroup" style="display:none">
-        <label>Jour de la semaine</label>
-        <select id="eventDay">
-          <option value="0">Lundi</option>
-          <option value="1">Mardi</option>
-          <option value="2">Mercredi</option>
-          <option value="3">Jeudi</option>
-          <option value="4">Vendredi</option>
-          <option value="5">Samedi</option>
-          <option value="6">Dimanche</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <div class="form-group" style="flex:1">
-          <label>Début</label>
-          <input type="time" id="eventStart" value="08:00" min="08:00" max="21:30" required />
-        </div>
-        <div class="form-group" style="flex:1">
-          <label>Fin</label>
-          <input type="time" id="eventEnd" value="10:00" min="08:30" max="22:00" required />
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Salle ou note (optionnel)</label>
-        <input type="text" id="eventNote" placeholder="Ex: Salle C103" />
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-danger" id="deleteEventBtn" style="display:none">Supprimer</button>
-        <div style="display:flex; gap:8px; margin-left:auto">
-          <button type="button" class="btn" id="closeModalBtn">Annuler</button>
-          <button type="button" class="btn btn-primary" id="saveEventBtn">Enregistrer</button>
-        </div>
-      </div>
-    </div>
+<div class="td-wrap" id="td-module">
+  <div class="td-bar">
+    <select id="td-selector" class="td-select"></select>
+    <span id="td-stats" class="td-stats"></span>
   </div>
 
-  <!-- MODALE SYNCHRONISATION GITHUB GIST -->
-  <div class="modal-backdrop" id="syncModal">
-    <div class="modal">
-      <h3>Synchronisation automatique (GitHub Gist)</h3>
-      <div class="help-text">
-        Permet de relier ton Mac et ton téléphone automatiquement via un Gist privé sur ton compte GitHub. La clé reste uniquement dans ton navigateur.
-      </div>
-      <div class="form-group">
-        <label>Token GitHub (scope : gist)</label>
-        <input type="password" id="syncTokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
-      </div>
-      <div class="form-group">
-        <label>ID du Gist (laisser vide sur le 1er appareil)</label>
-        <input type="text" id="syncGistIdInput" placeholder="Sera créé automatiquement, puis à coller sur le téléphone" />
-      </div>
-      <div id="syncConfigMsg" style="font-size:12px; color:var(--accent); font-weight:500;"></div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-danger" id="disableSyncBtn">Désactiver</button>
-        <div style="display:flex; gap:8px; margin-left:auto">
-          <button type="button" class="btn" id="closeSyncModalBtn">Fermer</button>
-          <button type="button" class="btn btn-primary" id="saveSyncBtn">Connecter</button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <table class="td-tbl">
+    <thead>
+      <tr>
+        <th>Exercice / Sous-question</th>
+        <th style="width:90px;text-align:center;">Polycopié</th>
+        <th style="width:115px;">Difficulté</th>
+        <th style="width:100px;">Note / État</th>
+      </tr>
+    </thead>
+    <tbody id="td-tbody"></tbody>
+  </table>
+</div>
 
-  <script>
-    const STORAGE_KEY = 'prepa_workspace_v2';
-    const SYNC_CONFIG_KEY = 'prepa_github_sync_cfg';
-    const GIST_FILENAME = 'prepa-workspace-data.json';
-    const START_HOUR = 8;
-    const END_HOUR = 22;
-    const HOUR_HEIGHT = 48;
-    const DAYS_NAMES = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
-    const DAYS_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+<script>
+const TD_CATALOG = [
+  {
+    id: "alg-lagrange",
+    title: "TD Alg-Lagrange — Interpolation de Lagrange",
+    defaultNote: "7,5",
+    exos: [
+      { n: 1, label: "Cinq outils d'interpolation", subs: ["a) (01)", "b) (02)", "c) (03)", "d) (04)", "e) (05)"] },
+      { n: 2, label: "Connexions entre les outils", subs: ["1. Préliminaire", "2. (01) ⇒ autres", "3. (02) ⇒ autres", "4. (03) ⇒ autres", "5. (04) ⇒ autres", "6. (05) ⇒ autres"] }
+    ]
+  },
+  {
+    id: "td-00",
+    title: "TD n° 00 — Rédaction et Raisonnement",
+    exos: [
+      { n: 1, subs: ["a)", "b)"] },
+      { n: 2, subs: [] },
+      { n: 3, subs: ["a)", "b)", "c)"] },
+      { n: 4, subs: ["a)", "b)", "c)"] },
+      { n: 5, subs: ["a)", "b)", "c)"] },
+      { n: 6, subs: ["a)", "b)"] },
+      { n: 7, subs: [] },
+      { n: 8, subs: [] },
+      { n: 9, subs: ["a)", "b)"] },
+      { n: 10, subs: [] },
+      { n: 11, subs: ["a)", "b)", "c)"] },
+      { n: 12, subs: ["a)", "b)", "c)", "d)", "e)"] }
+    ]
+  },
+  {
+    id: "td-01",
+    title: "TD n° 01 — Suites et Fonctions",
+    exos: [
+      { n: 1, label: "Moyenne de Cesaro", subs: ["a)", "b)", "c)"] },
+      { n: 2, label: "Suite récurrente particulière", subs: ["a)", "b)", "c)", "d)"] },
+      { n: 3, subs: [] },
+      { n: 4, label: "Suite récurrente particulière", subs: ["a)", "b)", "c)", "d)"] },
+      { n: 5, subs: ["a)", "b)", "c)"] },
+      { n: 6, label: "D'Alembert", subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 7, label: "Constante d'Euler", subs: ["a)", "b)"] },
+      { n: 8, subs: ["a)", "b)"] },
+      { n: 9, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 10, subs: ["1.", "2. a)", "2. b)", "3. a)", "3. b)", "4. a)", "4. b)", "4. c)", "4. d)", "4. e)", "5. a)", "5. b)", "5. c)"] },
+      { n: 11, subs: [] },
+      { n: 12, label: "Développements limités", subs: ["a)", "b)", "c)"] },
+      { n: 13, label: "Taylor-Young", subs: ["a)", "b)"] },
+      { n: 14, label: "Équation différentielle", subs: ["a)", "b)", "c)", "d)"] },
+      { n: 15, subs: ["a)", "b)"] },
+      { n: 16, label: "Taylor reste intégrale", subs: ["a)", "b)", "c)"] },
+      { n: 17, label: "Inégalité de Kolmogorov", subs: ["a)", "b)", "c)", "d)"] },
+      { n: 18, subs: [] },
+      { n: 19, subs: ["a)", "b)", "c)"] },
+      { n: 20, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 21, subs: ["a)", "b)"] }
+    ]
+  },
+  {
+    id: "td-02",
+    title: "TD n° 02 — Sommes et Séries",
+    exos: [
+      { n: 1, label: "Formule d'inversion de Pascal", subs: ["a)", "b)"] },
+      { n: 2, subs: ["a)", "b)"] },
+      { n: 3, label: "Sommes & indicatrices", subs: ["a)", "b)", "c)"] },
+      { n: 4, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 5, subs: ["a)", "b)"] },
+      { n: 6, label: "Produit de Cauchy", subs: ["a)", "b)", "c)", "d)"] },
+      { n: 7, subs: [] },
+      { n: 8, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 9, label: "Séries d'une suite extraite", subs: ["a)", "b)", "c)"] },
+      { n: 10, subs: ["a)", "b)"] },
+      { n: 11, subs: ["a)", "b)"] },
+      { n: 12, subs: [] },
+      { n: 13, subs: ["(a)", "(b)", "(c)", "(d)", "(e)", "(f)", "(g)"] },
+      { n: 14, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 15, label: "Séries Alternées", subs: ["a)", "b)", "c)", "d)"] },
+      { n: 16, label: "Binôme Négatif", subs: ["a)", "b)", "c)", "d)"] },
+      { n: 17, subs: ["a)", "b)", "c)", "d)", "e)", "f)", "g)"] },
+      { n: 18, label: "Fonction zêta de Riemann", subs: ["a)", "b)", "c)", "d)", "e)", "f)"] },
+      { n: 19, label: "Introduction aux séries entières", subs: ["a)", "b)", "c)", "d)", "e)"] }
+    ]
+  },
+  {
+    id: "td-03",
+    title: "TD n° 03 — Intégrales",
+    exos: [
+      { n: 1, label: "Égalité inégalité triangulaire", subs: [] },
+      { n: 2, subs: [] },
+      { n: 3, label: "Inégalité de Jensen", subs: ["a)", "b)", "c)"] },
+      { n: 4, subs: ["a)", "b)", "c)"] },
+      { n: 5, subs: ["a)", "b)", "c)"] },
+      { n: 6, subs: [] },
+      { n: 7, subs: [] },
+      { n: 8, label: "Changement de variable trigo", subs: ["a)", "b)"] },
+      { n: 9, subs: ["a)", "b)", "c)"] },
+      { n: 10, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 11, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 12, subs: ["a)", "b)", "c)"] },
+      { n: 13, label: "Comparaison Série-Intégrale", subs: [] },
+      { n: 14, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 15, subs: ["a)", "b)", "c)", "d)", "e)", "f)"] },
+      { n: 16, label: "Formule d'Erlang", subs: ["a)", "b)", "c)", "d)"] },
+      { n: 17, label: "Frullani", subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 18, label: "Intégrale de Wallis", subs: ["a)", "b)", "c)"] },
+      { n: 19, subs: ["a)", "b)", "c)", "d)", "e)", "f)", "g)"] },
+      { n: 20, label: "Moments d'une loi normale", subs: ["a)", "b)", "c)", "d)"] },
+      { n: 21, label: "Moments d'une loi de Weibull", subs: ["a)", "b)", "c)"] },
+      { n: 22, subs: [] },
+      { n: 23, label: "Limite d'une intégrale à paramètre", subs: ["a)", "b)", "c)"] },
+      { n: 24, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 25, label: "Continuité intégrale à paramètre", subs: ["a)", "b)", "c)"] },
+      { n: 26, label: "Limites fonction des bornes", subs: ["a)", "b)", "c)", "d)", "e)", "f)", "g)", "h)"] },
+      { n: 27, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 28, label: "DL intégrale à paramètre", subs: [] },
+      { n: 29, subs: ["a)", "b)", "c)", "d)", "e)"] }
+    ]
+  },
+  {
+    id: "td-04",
+    title: "TD n° 04 — Probabilités",
+    exos: [
+      { n: 1, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 2, subs: ["a)", "b)"] },
+      { n: 3, subs: [] },
+      { n: 4, subs: [] },
+      { n: 5, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 6, label: "Ruine du joueur", subs: ["1. a)", "1. b)", "1. c)", "1. d)", "2. a)", "2. b)", "2. c)", "3."] },
+      { n: 7, subs: ["a)", "b)", "c)"] },
+      { n: 8, subs: ["1.", "2. a)", "2. b)", "2. c)", "3. a)", "3. b)", "3. c)", "3. d)", "3. e)", "3. f)"] },
+      { n: 9, label: "Urnes et dérangements", subs: ["a)", "b)", "c)", "d)", "e)", "f)"] },
+      { n: 10, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 11, subs: ["a)", "b)", "c)"] },
+      { n: 12, label: "Borel-Cantelli", subs: ["a)", "b)", "c)"] },
+      { n: 13, label: "Application de Borel-Cantelli", subs: ["a)", "b)", "c)"] }
+    ]
+  },
+  {
+    id: "td-05",
+    title: "TD n° 05 — Variables aléatoires discrètes",
+    exos: [
+      { n: 1, subs: ["a)", "b)", "c)"] },
+      { n: 2, subs: ["a)", "b)"] },
+      { n: 3, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 4, subs: [] },
+      { n: 5, subs: ["1.", "2.", "3. a)", "3. b)", "4. a)", "4. b)"] },
+      { n: 6, subs: ["a)", "b)", "c)"] },
+      { n: 7, subs: ["1. a)", "1. b)", "1. c)", "2. a)", "2. b)", "3. a)", "3. b)", "3. c)", "4.", "5."] },
+      { n: 8, subs: ["1.", "2.", "3. a)", "3. b)", "3. c)", "3. d)"] },
+      { n: 9, subs: ["a)", "b)", "c)"] },
+      { n: 10, subs: ["a)", "b)", "c)"] },
+      { n: 11, label: "File d'attente", subs: ["a)", "b)"] },
+      { n: 12, subs: ["a)", "b)"] },
+      { n: 13, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 14, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 15, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 16, subs: ["1.", "2. a)", "2. b)", "2. c)"] },
+      { n: 17, subs: ["1.", "2. a)", "2. b)", "3. a)", "3. b)"] }
+    ]
+  },
+  {
+    id: "td-06",
+    title: "TD n° 06 — Couples et Moments",
+    exos: [
+      { n: 1, subs: ["a)", "b)", "c)"] },
+      { n: 2, label: "Loi d'un couple (U, U²)", subs: ["a)", "b)"] },
+      { n: 3, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 4, label: "Longueur de séries", subs: ["1. a)", "1. b)", "1. c)", "2. a)", "2. b)", "3. a)", "3. b)", "3. c)", "3. d)"] },
+      { n: 5, subs: ["1. a)", "1. b)", "2.", "3.", "4.", "5."] },
+      { n: 6, label: "Kolmogorov et marche aléatoire", subs: ["a)", "b)", "c)", "d)", "e)", "f)", "g)"] },
+      { n: 7, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 8, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 9, label: "Corrélation linéaire entre péages", subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 10, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 11, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 12, subs: ["a)", "b)", "c)"] }
+    ]
+  },
+  {
+    id: "td-07",
+    title: "TD n° 07 — Calcul matriciel et Réduction",
+    exos: [
+      { n: 1, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 2, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 3, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 4, subs: ["a)", "b)"] },
+      { n: 5, subs: ["a)", "b)", "c)"] },
+      { n: 6, subs: ["a)", "b)", "c)"] },
+      { n: 7, subs: ["a)", "b)"] },
+      { n: 8, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 9, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 10, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 11, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 12, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 13, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 14, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 15, subs: ["a)", "b)", "c)", "d)", "e)", "f)"] },
+      { n: 16, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 17, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 18, subs: ["a)", "b)", "c)", "d)", "e)"] }
+    ]
+  },
+  {
+    id: "td-08",
+    title: "TD n° 08 — Espaces Vectoriels et applications linéaires",
+    exos: [
+      { n: 1, subs: [] },
+      { n: 2, subs: [] },
+      { n: 3, subs: ["a)", "b)", "c)", "d)", "e)"] },
+      { n: 4, subs: [] },
+      { n: 5, subs: ["a)", "b)"] },
+      { n: 6, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 7, subs: [] },
+      { n: 8, subs: ["a)", "b)", "c)"] },
+      { n: 9, subs: [] },
+      { n: 10, subs: [] },
+      { n: 11, subs: [] },
+      { n: 12, subs: [] },
+      { n: 13, subs: [] },
+      { n: 14, subs: ["a)", "b)"] },
+      { n: 15, subs: ["a)", "b)"] },
+      { n: 16, subs: ["a)", "b)", "c)"] },
+      { n: 17, subs: ["a)", "b)", "c)"] },
+      { n: 18, subs: ["a)", "b)", "c)"] },
+      { n: 19, subs: ["a)", "b)", "c)"] },
+      { n: 20, subs: ["1.", "2. a)", "2. b)", "3. a)", "3. b)", "3. c)"] },
+      { n: 21, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 22, subs: ["a)", "b)"] },
+      { n: 23, subs: ["a)", "b)"] },
+      { n: 24, subs: ["a)", "b)", "c)", "d)"] },
+      { n: 25, subs: ["a)", "b)", "c)"] },
+      { n: 26, subs: ["a)", "b)", "c) 1.", "c) 2."] },
+      { n: 27, subs: ["a)", "b)"] }
+    ]
+  }
+];
 
-    // Échelle de difficulté allégée
-    const STATUS_OPTIONS = [
-      { value: 'todo', label: '⚪ À faire' },
-      { value: 'ok', label: '✅ Acquis' },
-      { value: 'facile', label: '🟢 Facile' },
-      { value: 'moyen', label: '🟡 Moyen' },
-      { value: 'dur', label: '🔴 Dur' }
-    ];
+(() => {
+  const STORAGE_KEY = "prepa_td_v2";
+  const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  const sel = document.getElementById("td-selector");
+  const tbody = document.getElementById("td-tbody");
+  const stats = document.getElementById("td-stats");
 
-    // Catalogue pré-rempli de tous les TD avec le bon nombre d'exercices et de sous-questions
-    const RAW_TD_CATALOG = [
-      {
-        id: 'td_alg_lagrange',
-        title: 'TD Alg-Lagrange — Interpolation',
-        defaultScore: '7,5',
-        exos: [
-          { n: 1, title: "Cinq outils d'interpolation", subs: ['a) (01)', 'b) (02)', 'c) (03)', 'd) (04)', 'e) (05)'] },
-          { n: 2, title: 'Connexions entre les outils', subs: ['1. Préliminaire', '2. (01) ⇒ autres', '3. (02) ⇒ autres', '4. (03) ⇒ autres', '5. (04) ⇒ autres', '6. (05) ⇒ autres'] }
-        ]
-      },
-      {
-        id: 'td_00',
-        title: 'TD 00 — Rédaction et Raisonnement',
-        exos: [
-          { n: 1, subs: ['a)', 'b)'] },
-          { n: 2, subs: [] },
-          { n: 3, subs: ['a)', 'b)', 'c)'] },
-          { n: 4, subs: ['a)', 'b)', 'c)'] },
-          { n: 5, subs: ['a)', 'b)', 'c)'] },
-          { n: 6, subs: ['a)', 'b)'] },
-          { n: 7, subs: [] },
-          { n: 8, subs: [] },
-          { n: 9, subs: ['a)', 'b)'] },
-          { n: 10, subs: [] },
-          { n: 11, subs: ['a)', 'b)', 'c)'] },
-          { n: 12, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] }
-        ]
-      },
-      {
-        id: 'td_01',
-        title: 'TD 01 — Suites et Fonctions',
-        exos: [
-          { n: 1, title: 'Moyenne de Cesaro', subs: ['a)', 'b)', 'c)'] },
-          { n: 2, title: 'Suite récurrente', subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 3, subs: [] },
-          { n: 4, title: 'Suite récurrente', subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 5, subs: ['a)', 'b)', 'c)'] },
-          { n: 6, title: "D'Alembert", subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 7, title: "Constante d'Euler", subs: ['a)', 'b)'] },
-          { n: 8, subs: ['a)', 'b)'] },
-          { n: 9, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 10, subs: ['1.', '2. a)', '2. b)', '3. a)', '3. b)', '4. a)', '4. b)', '4. c)', '4. d)', '4. e)', '5. a)', '5. b)', '5. c)'] },
-          { n: 11, subs: [] },
-          { n: 12, title: 'Développements limités', subs: ['a)', 'b)', 'c)'] },
-          { n: 13, title: 'Taylor-Young', subs: ['a)', 'b)'] },
-          { n: 14, title: 'Équation différentielle', subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 15, subs: ['a)', 'b)'] },
-          { n: 16, title: 'Taylor reste intégral', subs: ['a)', 'b)', 'c)'] },
-          { n: 17, title: 'Inégalité de Kolmogorov', subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 18, subs: [] },
-          { n: 19, subs: ['a)', 'b)', 'c)'] },
-          { n: 20, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 21, subs: ['a)', 'b)'] }
-        ]
-      },
-      {
-        id: 'td_02',
-        title: 'TD 02 — Sommes et Séries',
-        exos: [
-          { n: 1, title: 'Inversion de Pascal', subs: ['a)', 'b)'] },
-          { n: 2, subs: ['a)', 'b)'] },
-          { n: 3, title: 'Sommes & indicatrices', subs: ['a)', 'b)', 'c)'] },
-          { n: 4, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 5, subs: ['a)', 'b)'] },
-          { n: 6, title: 'Produit de Cauchy', subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 7, subs: [] },
-          { n: 8, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 9, title: 'Séries suite extraite', subs: ['a)', 'b)', 'c)'] },
-          { n: 10, subs: ['a)', 'b)'] },
-          { n: 11, subs: ['a)', 'b)'] },
-          { n: 12, subs: [] },
-          { n: 13, subs: ['(a)', '(b)', '(c)', '(d)', '(e)', '(f)', '(g)'] },
-          { n: 14, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 15, title: 'Séries Alternées', subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 16, title: 'Binôme Négatif', subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 17, subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)', 'g)'] },
-          { n: 18, title: 'Fonction zêta de Riemann', subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)'] },
-          { n: 19, title: 'Séries entières', subs: ['a)', 'b)', 'c)', 'd)', 'e)'] }
-        ]
-      },
-      {
-        id: 'td_03',
-        title: 'TD 03 — Intégrales',
-        exos: [
-          { n: 1, title: 'Inégalité triangulaire', subs: [] },
-          { n: 2, subs: [] },
-          { n: 3, title: 'Inégalité de Jensen', subs: ['a)', 'b)', 'c)'] },
-          { n: 4, subs: ['a)', 'b)', 'c)'] },
-          { n: 5, subs: ['a)', 'b)', 'c)'] },
-          { n: 6, subs: [] },
-          { n: 7, subs: [] },
-          { n: 8, title: 'Changement variable trigo', subs: ['a)', 'b)'] },
-          { n: 9, subs: ['a)', 'b)', 'c)'] },
-          { n: 10, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 11, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 12, subs: ['a)', 'b)', 'c)'] },
-          { n: 13, title: 'Comparaison Série-Intégrale', subs: [] },
-          { n: 14, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 15, subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)'] },
-          { n: 16, title: "Formule d'Erlang", subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 17, title: 'Frullani', subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 18, title: 'Intégrale de Wallis', subs: ['a)', 'b)', 'c)'] },
-          { n: 19, subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)', 'g)'] },
-          { n: 20, title: 'Moments loi normale', subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 21, title: 'Moments loi de Weibull', subs: ['a)', 'b)', 'c)'] },
-          { n: 22, subs: [] },
-          { n: 23, title: 'Limite intégrale à paramètre', subs: ['a)', 'b)', 'c)'] },
-          { n: 24, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 25, title: 'Continuité intégrale à paramètre', subs: ['a)', 'b)', 'c)'] },
-          { n: 26, title: 'Limites fonction des bornes', subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)', 'g)', 'h)'] },
-          { n: 27, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 28, title: 'DL intégrale à paramètre', subs: [] },
-          { n: 29, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] }
-        ]
-      },
-      {
-        id: 'td_04',
-        title: 'TD 04 — Probabilités',
-        exos: [
-          { n: 1, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 2, subs: ['a)', 'b)'] },
-          { n: 3, subs: [] },
-          { n: 4, subs: [] },
-          { n: 5, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 6, title: 'Ruine du joueur', subs: ['1. a)', '1. b)', '1. c)', '1. d)', '2. a)', '2. b)', '2. c)', '3.'] },
-          { n: 7, subs: ['a)', 'b)', 'c)'] },
-          { n: 8, subs: ['1.', '2. a)', '2. b)', '2. c)', '3. a)', '3. b)', '3. c)', '3. d)', '3. e)', '3. f)'] },
-          { n: 9, title: 'Urnes et dérangements', subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)'] },
-          { n: 10, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 11, subs: ['a)', 'b)', 'c)'] },
-          { n: 12, title: 'Borel-Cantelli', subs: ['a)', 'b)', 'c)'] },
-          { n: 13, title: 'Application Borel-Cantelli', subs: ['a)', 'b)', 'c)'] }
-        ]
-      },
-      {
-        id: 'td_05',
-        title: 'TD 05 — Variables aléatoires discrètes',
-        exos: [
-          { n: 1, subs: ['a)', 'b)', 'c)'] },
-          { n: 2, subs: ['a)', 'b)'] },
-          { n: 3, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 4, subs: [] },
-          { n: 5, subs: ['1.', '2.', '3. a)', '3. b)', '4. a)', '4. b)'] },
-          { n: 6, subs: ['a)', 'b)', 'c)'] },
-          { n: 7, subs: ['1. a)', '1. b)', '1. c)', '2. a)', '2. b)', '3. a)', '3. b)', '3. c)', '4.', '5.'] },
-          { n: 8, subs: ['1.', '2.', '3. a)', '3. b)', '3. c)', '3. d)'] },
-          { n: 9, subs: ['a)', 'b)', 'c)'] },
-          { n: 10, subs: ['a)', 'b)', 'c)'] },
-          { n: 11, title: "File d'attente", subs: ['a)', 'b)'] },
-          { n: 12, subs: ['a)', 'b)'] },
-          { n: 13, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 14, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 15, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 16, subs: ['1.', '2. a)', '2. b)', '2. c)'] },
-          { n: 17, subs: ['1.', '2. a)', '2. b)', '3. a)', '3. b)'] }
-        ]
-      },
-      {
-        id: 'td_06',
-        title: 'TD 06 — Couples et Moments',
-        exos: [
-          { n: 1, subs: ['a)', 'b)', 'c)'] },
-          { n: 2, title: 'Couple (U, U²)', subs: ['a)', 'b)'] },
-          { n: 3, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 4, title: 'Longueur de séries', subs: ['1. a)', '1. b)', '1. c)', '2. a)', '2. b)', '3. a)', '3. b)', '3. c)', '3. d)'] },
-          { n: 5, subs: ['1. a)', '1. b)', '2.', '3.', '4.', '5.'] },
-          { n: 6, title: 'Kolmogorov & marche aléatoire', subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)', 'g)'] },
-          { n: 7, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 8, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 9, title: 'Corrélation péages', subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 10, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 11, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 12, subs: ['a)', 'b)', 'c)'] }
-        ]
-      },
-      {
-        id: 'td_07',
-        title: 'TD 07 — Calcul matriciel et Réduction',
-        exos: [
-          { n: 1, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 2, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 3, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 4, subs: ['a)', 'b)'] },
-          { n: 5, subs: ['a)', 'b)', 'c)'] },
-          { n: 6, subs: ['a)', 'b)', 'c)'] },
-          { n: 7, subs: ['a)', 'b)'] },
-          { n: 8, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 9, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 10, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 11, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 12, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 13, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 14, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 15, subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)'] },
-          { n: 16, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 17, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 18, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] }
-        ]
-      },
-      {
-        id: 'td_08',
-        title: 'TD 08 — Espaces Vectoriels & App. linéaires',
-        exos: [
-          { n: 1, subs: [] },
-          { n: 2, subs: [] },
-          { n: 3, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
-          { n: 4, subs: [] },
-          { n: 5, subs: ['a)', 'b)'] },
-          { n: 6, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 7, subs: [] },
-          { n: 8, subs: ['a)', 'b)', 'c)'] },
-          { n: 9, subs: [] },
-          { n: 10, subs: [] },
-          { n: 11, subs: [] },
-          { n: 12, subs: [] },
-          { n: 13, subs: [] },
-          { n: 14, subs: ['a)', 'b)'] },
-          { n: 15, subs: ['a)', 'b)'] },
-          { n: 16, subs: ['a)', 'b)', 'c)'] },
-          { n: 17, subs: ['a)', 'b)', 'c)'] },
-          { n: 18, subs: ['a)', 'b)', 'c)'] },
-          { n: 19, subs: ['a)', 'b)', 'c)'] },
-          { n: 20, subs: ['1.', '2. a)', '2. b)', '3. a)', '3. b)', '3. c)'] },
-          { n: 21, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 22, subs: ['a)', 'b)'] },
-          { n: 23, subs: ['a)', 'b)'] },
-          { n: 24, subs: ['a)', 'b)', 'c)', 'd)'] },
-          { n: 25, subs: ['a)', 'b)', 'c)'] },
-          { n: 26, subs: ['a)', 'b)', 'c) 1.', 'c) 2.'] },
-          { n: 27, subs: ['a)', 'b)'] }
-        ]
-      }
-    ];
+  TD_CATALOG.forEach(td => {
+    const opt = document.createElement("option");
+    opt.value = td.id;
+    opt.textContent = td.title;
+    sel.appendChild(opt);
+  });
 
-    function buildDefaultTdSheets() {
-      return RAW_TD_CATALOG.map(td => ({
-        id: td.id,
-        title: td.title,
-        exercises: td.exos.map(ex => ({
-          id: `${td.id}_ex_${ex.n}`,
-          num: `Exercice ${ex.n}${ex.title ? ' — ' + ex.title : ''}`,
-          status: 'todo',
-          polycopie: false,
-          score: td.defaultScore || '',
-          toReview: false,
-          note: '',
-          expanded: false,
-          subExercises: ex.subs.map((subLabel, idx) => ({
-            id: `${td.id}_ex_${ex.n}_s_${idx}`,
-            num: `Question ${subLabel}`,
-            status: 'todo',
-            polycopie: false,
-            score: td.defaultScore || '',
-            toReview: false,
-            note: ''
-          }))
-        }))
-      }));
-    }
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateStats();
+  }
 
-    const defaultTdSheets = buildDefaultTdSheets();
+  function updateStats() {
+    const td = TD_CATALOG.find(t => t.id === sel.value);
+    const total = td.exos.length;
+    const poly = td.exos.filter(e => state[`${td.id}_e${e.n}`]?.poly).length;
+    stats.textContent = `${total} exercices · ${poly} en polycopié`;
+  }
 
-    const defaultData = {
-      updatedAt: 0,
-      calendars: [
-        { id: 'cal_cours', name: 'Cours officiels', color: '#2563eb', visible: true },
-        { id: 'cal_perso', name: 'Révisions perso', color: '#059669', visible: true },
-        { id: 'cal_devoirs', name: 'Devoirs', color: '#d97706', visible: true }
-      ],
-      events: [
-        { id: 'ev_l1', calendarId: 'cal_cours', day: 0, start: '08:00', end: '09:50', title: 'Histoire-Géo-Géopo', note: 'Salle B310' },
-        { id: 'ev_l2', calendarId: 'cal_cours', day: 0, start: '10:05', end: '11:55', title: 'Maths Informatique', note: 'Salle C103' },
-        { id: 'ev_l3', calendarId: 'cal_cours', day: 0, start: '14:00', end: '14:55', title: 'Anglais', note: 'Salle C105' },
-        { id: 'ev_l4', calendarId: 'cal_cours', day: 0, start: '15:00', end: '15:50', title: 'Espagnol', note: 'Salle C106' },
-        { id: 'ev_ma1', calendarId: 'cal_cours', day: 1, start: '10:05', end: '11:55', title: 'Espagnol', note: 'Salle C208' },
-        { id: 'ev_ma2', calendarId: 'cal_cours', day: 1, start: '12:55', end: '14:55', title: 'Maths Informatique', note: 'Salle C007' },
-        { id: 'ev_me1', calendarId: 'cal_cours', day: 2, start: '08:00', end: '09:50', title: 'Maths Informatique', note: 'Salle C104' },
-        { id: 'ev_me2', calendarId: 'cal_cours', day: 2, start: '10:05', end: '11:55', title: 'Histoire-Géo-Géopo', note: 'Salle B310' },
-        { id: 'ev_me3', calendarId: 'cal_cours', day: 2, start: '12:55', end: '13:50', title: 'Histoire-Géo-Géopo', note: 'Salle B310' },
-        { id: 'ev_j1', calendarId: 'cal_cours', day: 3, start: '08:00', end: '09:50', title: 'Anglais', note: 'Salle C105' },
-        { id: 'ev_j2', calendarId: 'cal_cours', day: 3, start: '10:05', end: '11:55', title: 'CSH-Lettres', note: 'Salle C206' },
-        { id: 'ev_j3', calendarId: 'cal_cours', day: 3, start: '12:55', end: '14:55', title: 'Maths-Info TD', note: 'Salle C008' },
-        { id: 'ev_j4', calendarId: 'cal_cours', day: 3, start: '14:55', end: '16:05', title: 'Maths-Info TD', note: 'Salle C006' },
-        { id: 'ev_v1', calendarId: 'cal_cours', day: 4, start: '08:00', end: '09:50', title: 'CSH-Lettres', note: 'Salle B311' },
-        { id: 'ev_v2', calendarId: 'cal_cours', day: 4, start: '10:05', end: '11:55', title: 'Maths Informatique', note: 'Salle DE03' },
-        { id: 'ev_v3', calendarId: 'cal_cours', day: 4, start: '13:50', end: '15:50', title: 'CSH-Philo', note: 'Salle C007' },
-        { id: 'ev_v4', calendarId: 'cal_cours', day: 4, start: '16:05', end: '18:00', title: 'Maths Informatique', note: 'Salle C007' }
-      ],
-      tdSheets: defaultTdSheets,
-      homeworkTodos: [],
-      dailyChrono: [
-        { id: 'ch_1', title: 'Anki Maths (définitions & théorèmes)', duration: 30, done: false },
-        { id: 'ch_2', title: 'Anki Espagnol (vocabulaire)', duration: 20, done: false }
-      ],
-      classicTodos: []
-    };
+  function renderTD(tdId) {
+    const td = TD_CATALOG.find(t => t.id === tdId);
+    tbody.innerHTML = "";
 
-    // Utilitaires de dates locales (YYYY-MM-DD)
-    function toDateStr(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
+    td.exos.forEach(exo => {
+      const key = `${td.id}_e${exo.n}`;
+      const data = state[key] || { note: td.defaultNote || "", poly: false, diff: "" };
+      const hasSubs = exo.subs.length > 0;
 
-    function parseDateStr(str) {
-      const [y, m, d] = str.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-
-    function getMonday(d) {
-      const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      const jsDay = copy.getDay();
-      const diff = jsDay === 0 ? -6 : 1 - jsDay;
-      copy.setDate(copy.getDate() + diff);
-      return copy;
-    }
-
-    function getMondayIndex(d) {
-      const jsDay = d.getDay();
-      return jsDay === 0 ? 6 : jsDay - 1;
-    }
-
-    function addDays(d, n) {
-      const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      copy.setDate(copy.getDate() + n);
-      return copy;
-    }
-
-    function formatShortDateFr(dateStr) {
-      if (!dateStr) return '';
-      const d = parseDateStr(dateStr);
-      return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-    }
-
-    function mapLegacyStatus(st) {
-      if (['skip', 'parfait', 'done'].includes(st)) return 'ok';
-      if (['bien'].includes(st)) return 'facile';
-      if (['indic', 'help'].includes(st)) return 'moyen';
-      if (['extdur', 'redo'].includes(st)) return 'dur';
-      if (['todo', 'ok', 'facile', 'moyen', 'dur'].includes(st)) return st;
-      return 'todo';
-    }
-
-    function normalizeState(raw) {
-      const s = raw || JSON.parse(JSON.stringify(defaultData));
-      if (!s.updatedAt) s.updatedAt = Date.now();
-      if (!s.calendars) s.calendars = JSON.parse(JSON.stringify(defaultData.calendars));
-      if (!s.calendars.some(c => c.id === 'cal_devoirs')) {
-        s.calendars.push({ id: 'cal_devoirs', name: 'Devoirs', color: '#d97706', visible: true });
-      }
-      if (!s.events) s.events = JSON.parse(JSON.stringify(defaultData.events));
-      if (!s.tdSheets || s.tdSheets.length === 0) {
-        s.tdSheets = buildDefaultTdSheets();
-      }
-      s.tdSheets.forEach(sheet => {
-        sheet.exercises.forEach(ex => {
-          if (ex.status === 'redo') ex.toReview = true;
-          ex.status = mapLegacyStatus(ex.status);
-          if (typeof ex.polycopie === 'undefined') ex.polycopie = false;
-          if (typeof ex.score === 'undefined') ex.score = '';
-          if (typeof ex.toReview === 'undefined') ex.toReview = false;
-          if (typeof ex.expanded === 'undefined') ex.expanded = false;
-          if (!Array.isArray(ex.subExercises)) ex.subExercises = [];
-          ex.subExercises.forEach(sub => {
-            sub.status = mapLegacyStatus(sub.status);
-            if (typeof sub.polycopie === 'undefined') sub.polycopie = false;
-            if (typeof sub.score === 'undefined') sub.score = '';
-            if (typeof sub.toReview === 'undefined') sub.toReview = false;
-            if (typeof sub.note === 'undefined') sub.note = '';
-          });
-        });
-      });
-      if (!s.homeworkTodos) s.homeworkTodos = [];
-      if (!s.dailyChrono) s.dailyChrono = JSON.parse(JSON.stringify(defaultData.dailyChrono));
-      if (!s.classicTodos) s.classicTodos = [];
-      return s;
-    }
-
-    let state = normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)));
-    let syncConfig = JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY)) || { token: '', gistId: '' };
-    let activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
-    let activeTodoSubtab = 'all';
-    let calendarView = 'week';
-    let currentDate = new Date();
-    let pushTimer = null;
-
-    function updateSyncUI(status, label) {
-      const dot = document.getElementById('syncDot');
-      const text = document.getElementById('syncText');
-      const pullBtn = document.getElementById('forcePullBtn');
-      dot.className = 'sync-dot' + (status ? ' ' + status : '');
-      text.textContent = label;
-      pullBtn.style.display = syncConfig.token && syncConfig.gistId ? 'inline-block' : 'none';
-    }
-
-    function saveState(skipPush = false) {
-      state.updatedAt = Date.now();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (!skipPush && syncConfig.token && syncConfig.gistId) {
-        updateSyncUI('busy', 'Envoi...');
-        clearTimeout(pushTimer);
-        pushTimer = setTimeout(() => pushToGist(), 1500);
-      }
-    }
-
-    // --- SYNCHRONISATION AUTOMATIQUE GITHUB GIST ---
-    async function createGist(token) {
-      const res = await fetch('https://api.github.com/gists', {
-        method: 'POST',
-        headers: {
-          'Authorization': 'Bearer ' + token,
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          description: 'Sauvegarde privée Espace Prépa',
-          public: false,
-          files: {
-            [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) }
-          }
-        })
-      });
-      if (!res.ok) throw new Error('Token invalide ou permission gist manquante');
-      const data = await res.json();
-      return data.id;
-    }
-
-    async function pushToGist() {
-      if (!syncConfig.token || !syncConfig.gistId) return;
-      try {
-        updateSyncUI('busy', 'Envoi...');
-        const res = await fetch(`https://api.github.com/gists/${syncConfig.gistId}`, {
-          method: 'PATCH',
-          headers: {
-            'Authorization': 'Bearer ' + syncConfig.token,
-            'Accept': 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            files: {
-              [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) }
-            }
-          })
-        });
-        if (!res.ok) throw new Error('Erreur envoi');
-        updateSyncUI('ok', 'Synchronisé');
-      } catch {
-        updateSyncUI('err', 'Erreur sync');
-      }
-    }
-
-    async function pullFromGist(forceOverwrite = false) {
-      if (!syncConfig.token || !syncConfig.gistId) return;
-      try {
-        updateSyncUI('busy', 'Vérif...');
-        const res = await fetch(`https://api.github.com/gists/${syncConfig.gistId}`, {
-          headers: {
-            'Authorization': 'Bearer ' + syncConfig.token,
-            'Accept': 'application/vnd.github+json'
-          },
-          cache: 'no-store'
-        });
-        if (!res.ok) throw new Error('Gist introuvable');
-        const data = await res.json();
-        const fileObj = data.files && data.files[GIST_FILENAME];
-        if (fileObj && fileObj.content) {
-          const remoteState = normalizeState(JSON.parse(fileObj.content));
-          if (forceOverwrite || remoteState.updatedAt > (state.updatedAt || 0)) {
-            state = remoteState;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            if (!state.tdSheets.some(s => s.id === activeTdId)) {
-              activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
-            }
-            renderAll();
-          } else if ((state.updatedAt || 0) > remoteState.updatedAt) {
-            await pushToGist();
-            return;
-          }
-        }
-        updateSyncUI('ok', 'Synchronisé');
-      } catch {
-        updateSyncUI('err', 'Erreur sync');
-      }
-    }
-
-    const syncModal = document.getElementById('syncModal');
-    document.getElementById('openSyncBtn').addEventListener('click', () => {
-      document.getElementById('syncTokenInput').value = syncConfig.token || '';
-      document.getElementById('syncGistIdInput').value = syncConfig.gistId || '';
-      document.getElementById('syncConfigMsg').textContent = syncConfig.gistId
-        ? `ID du Gist actif : ${syncConfig.gistId} (à copier sur ton autre appareil)`
-        : '';
-      syncModal.classList.add('open');
-    });
-
-    document.getElementById('closeSyncModalBtn').addEventListener('click', () => syncModal.classList.remove('open'));
-
-    document.getElementById('disableSyncBtn').addEventListener('click', () => {
-      syncConfig = { token: '', gistId: '' };
-      localStorage.removeItem(SYNC_CONFIG_KEY);
-      updateSyncUI('', 'Synchro off');
-      syncModal.classList.remove('open');
-    });
-
-    document.getElementById('saveSyncBtn').addEventListener('click', async () => {
-      const token = document.getElementById('syncTokenInput').value.trim();
-      let gistId = document.getElementById('syncGistIdInput').value.trim();
-      const msgEl = document.getElementById('syncConfigMsg');
-
-      if (!token) {
-        msgEl.textContent = 'Colle ton token GitHub (ghp_...) d’abord.';
-        return;
-      }
-
-      try {
-        msgEl.textContent = 'Connexion à GitHub en cours...';
-        if (!gistId) {
-          gistId = await createGist(token);
-          syncConfig = { token, gistId };
-          localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
-          document.getElementById('syncGistIdInput').value = gistId;
-          msgEl.textContent = `Connecté ! Copie cet ID pour ton téléphone : ${gistId}`;
-          updateSyncUI('ok', 'Synchronisé');
-        } else {
-          syncConfig = { token, gistId };
-          localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
-          await pullFromGist(true);
-          msgEl.textContent = 'Appareil relié et données récupérées !';
-        }
-      } catch (err) {
-        msgEl.textContent = 'Erreur : ' + err.message;
-        updateSyncUI('err', 'Erreur sync');
-      }
-    });
-
-    document.getElementById('forcePullBtn').addEventListener('click', () => pullFromGist(true));
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && syncConfig.token && syncConfig.gistId) {
-        pullFromGist(false);
-      }
-    });
-
-    // Navigation entre onglets principaux
-    function switchMainTab(tabName) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
-    }
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchMainTab(btn.dataset.tab));
-    });
-
-    // --- PARTIE 1 : VRAI CALENDRIER DYNAMIQUE ---
-    function renderCalendars() {
-      const list = document.getElementById('calendarList');
-      const select = document.getElementById('eventCalendar');
-      list.innerHTML = '';
-      select.innerHTML = '';
-
-      state.calendars.forEach(cal => {
-        const isProtected = ['cal_cours', 'cal_devoirs'].includes(cal.id);
-        const item = document.createElement('div');
-        item.className = 'cal-item';
-        item.innerHTML = `
-          <label>
-            <input type="checkbox" ${cal.visible ? 'checked' : ''} data-id="${cal.id}" style="accent-color:${cal.color}">
-            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${cal.color};flex-shrink:0;"></span>
-            <span>${cal.name}</span>
-          </label>
-          ${!isProtected ? `<button class="cal-del" data-id="${cal.id}" title="Supprimer ce calque">×</button>` : ''}
-        `;
-        list.appendChild(item);
-
-        const opt = document.createElement('option');
-        opt.value = cal.id;
-        opt.textContent = cal.name;
-        select.appendChild(opt);
-      });
-
-      list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-        cb.addEventListener('change', (e) => {
-          const cal = state.calendars.find(c => c.id === e.target.dataset.id);
-          if (cal) { cal.visible = e.target.checked; saveState(); renderCalendarView(); }
-        });
-      });
-
-      list.querySelectorAll('.cal-del').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          const id = e.target.dataset.id;
-          if (confirm('Supprimer ce calque et tous ses créneaux ?')) {
-            state.calendars = state.calendars.filter(c => c.id !== id);
-            state.events = state.events.filter(ev => ev.calendarId !== id);
-            saveState();
-            renderCalendars();
-            renderCalendarView();
-          }
-        });
-      });
-    }
-
-    document.getElementById('newCalForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const nameInput = document.getElementById('newCalName');
-      const colorInput = document.getElementById('newCalColor');
-      if (!nameInput.value.trim()) return;
-      state.calendars.push({
-        id: 'cal_' + Date.now(),
-        name: nameInput.value.trim(),
-        color: colorInput.value,
-        visible: true
-      });
-      nameInput.value = '';
-      saveState();
-      renderCalendars();
-    });
-
-    document.getElementById('resetEdtBtn').addEventListener('click', () => {
-      if (confirm('Recharger uniquement les cours officiels de base ?')) {
-        state.events = state.events.filter(e => e.calendarId !== 'cal_cours').concat(defaultData.events);
-        saveState();
-        renderCalendarView();
-      }
-    });
-
-    function timeToMinutes(t) {
-      const [h, m] = t.split(':').map(Number);
-      return h * 60 + m;
-    }
-
-    function addMinutesToTime(t, mins) {
-      const total = Math.min(timeToMinutes(t) + mins, END_HOUR * 60);
-      const h = Math.floor(total / 60);
-      const m = total % 60;
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    }
-
-    function getEventsForDate(dateObj) {
-      const dateStr = toDateStr(dateObj);
-      const weekdayIdx = getMondayIndex(dateObj);
-      const visibleCalIds = new Set(state.calendars.filter(c => c.visible).map(c => c.id));
-
-      return state.events.filter(ev => {
-        if (!visibleCalIds.has(ev.calendarId)) return false;
-        if (ev.date) {
-          return ev.date === dateStr;
-        }
-        return ev.day === weekdayIdx;
-      });
-    }
-
-    document.getElementById('prevPeriodBtn').addEventListener('click', () => {
-      if (calendarView === 'day') currentDate = addDays(currentDate, -1);
-      else if (calendarView === 'week') currentDate = addDays(currentDate, -7);
-      else if (calendarView === 'month') currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
-      else if (calendarView === 'year') currentDate = new Date(currentDate.getFullYear() - 1, currentDate.getMonth(), 1);
-      renderCalendarView();
-    });
-
-    document.getElementById('nextPeriodBtn').addEventListener('click', () => {
-      if (calendarView === 'day') currentDate = addDays(currentDate, 1);
-      else if (calendarView === 'week') currentDate = addDays(currentDate, 7);
-      else if (calendarView === 'month') currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
-      else if (calendarView === 'year') currentDate = new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), 1);
-      renderCalendarView();
-    });
-
-    document.getElementById('todayBtn').addEventListener('click', () => {
-      currentDate = new Date();
-      renderCalendarView();
-    });
-
-    document.querySelectorAll('.view-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        calendarView = btn.dataset.view;
-        document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === calendarView));
-        renderCalendarView();
-      });
-    });
-
-    function renderCalendarView() {
-      const container = document.getElementById('calendarViewContainer');
-      const labelEl = document.getElementById('calCurrentLabel');
-      const todayStr = toDateStr(new Date());
-
-      if (calendarView === 'day') {
-        labelEl.textContent = currentDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-        renderHourlyGrid(container, [currentDate], todayStr, 'day-cols');
-      } else if (calendarView === 'week') {
-        const monday = getMonday(currentDate);
-        const sunday = addDays(monday, 6);
-        const startTxt = monday.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-        const endTxt = sunday.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
-        labelEl.textContent = `${startTxt} – ${endTxt}`;
-        const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
-        renderHourlyGrid(container, days, todayStr, 'week-cols');
-      } else if (calendarView === 'month') {
-        labelEl.textContent = currentDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-        renderMonthGrid(container, todayStr);
-      } else if (calendarView === 'year') {
-        labelEl.textContent = String(currentDate.getFullYear());
-        renderYearGrid(container, todayStr);
-      }
-    }
-
-    function renderHourlyGrid(container, daysArray, todayStr, colClass) {
-      container.innerHTML = `
-        <div class="grid-scroll">
-          <div class="grid-header ${colClass}" id="dynGridHeader"></div>
-          <div class="grid-body ${colClass}" id="dynGridBody"></div>
-        </div>
+      const tr = document.createElement("tr");
+      tr.className = "exo-row";
+      tr.innerHTML = `
+        <td>
+          <span class="td-arrow">${hasSubs ? "▸" : "•"}</span>
+          Exercice ${exo.n}${exo.label ? " — " + exo.label : ""}
+          ${hasSubs ? `<span class="badge-count">(${exo.subs.length} q.)</span>` : ""}
+        </td>
+        <td style="text-align:center;" onclick="event.stopPropagation()">
+          <input type="checkbox" class="td-poly" ${data.poly ? "checked" : ""}>
+        </td>
+        <td onclick="event.stopPropagation()">
+          <select class="td-diff">
+            <option value="">—</option>
+            <option value="1" ${data.diff === "1" ? "selected" : ""}>1 · Facile</option>
+            <option value="2" ${data.diff === "2" ? "selected" : ""}>2 · Moyen</option>
+            <option value="3" ${data.diff === "3" ? "selected" : ""}>3 · Dur</option>
+          </select>
+        </td>
+        <td onclick="event.stopPropagation()">
+          <input type="text" class="td-note" placeholder="ex: 7,5" value="${data.note || ""}">
+        </td>
       `;
 
-      const header = container.querySelector('#dynGridHeader');
-      const body = container.querySelector('#dynGridBody');
-
-      header.innerHTML = `<div>Heure</div>` + daysArray.map(d => {
-        const dStr = toDateStr(d);
-        const isToday = dStr === todayStr;
-        const dayName = DAYS_SHORT[getMondayIndex(d)];
-        return `<div class="${isToday ? 'today-col-header' : ''}">${dayName} ${d.getDate()}/${String(d.getMonth() + 1).padStart(2, '0')}</div>`;
-      }).join('');
-
-      const timeCol = document.createElement('div');
-      timeCol.className = 'time-col';
-      for (let h = START_HOUR; h < END_HOUR; h++) {
-        const lbl = document.createElement('div');
-        lbl.className = 'time-slot-label';
-        lbl.textContent = `${String(h).padStart(2, '0')}:00`;
-        timeCol.appendChild(lbl);
-      }
-      body.appendChild(timeCol);
-
-      daysArray.forEach(dateObj => {
-        const dStr = toDateStr(dateObj);
-        const dayCol = document.createElement('div');
-        dayCol.className = 'day-col' + (dStr === todayStr ? ' today-col' : '');
-
-        dayCol.addEventListener('click', (e) => {
-          if (e.target !== dayCol) return;
-          const rect = dayCol.getBoundingClientRect();
-          const clickY = e.clientY - rect.top;
-          const clickedHour = Math.floor(clickY / HOUR_HEIGHT) + START_HOUR;
-          const startStr = `${String(clickedHour).padStart(2, '0')}:00`;
-          const endStr = `${String(Math.min(clickedHour + 1, END_HOUR)).padStart(2, '0')}:00`;
-          openModal(null, dStr, startStr, endStr);
-        });
-
-        const dayEvents = getEventsForDate(dateObj)
-          .map(ev => ({
-            ...ev,
-            startMin: timeToMinutes(ev.start),
-            endMin: timeToMinutes(ev.end)
-          }))
-          .sort((a, b) => a.startMin - b.startMin || b.endMin - a.endMin);
-
-        const columns = [];
-        dayEvents.forEach(ev => {
-          let placed = false;
-          for (let i = 0; i < columns.length; i++) {
-            const lastInCol = columns[i][columns[i].length - 1];
-            if (lastInCol.endMin <= ev.startMin) {
-              columns[i].push(ev);
-              ev.colIndex = i;
-              placed = true;
-              break;
-            }
-          }
-          if (!placed) {
-            ev.colIndex = columns.length;
-            columns.push([ev]);
-          }
-        });
-
-        dayEvents.forEach(ev => {
-          const cal = state.calendars.find(c => c.id === ev.calendarId);
-          const overlapping = dayEvents.filter(other => other.startMin < ev.endMin && other.endMin > ev.startMin);
-          const totalCols = Math.max(...overlapping.map(o => o.colIndex)) + 1;
-
-          const topPx = ((ev.startMin - START_HOUR * 60) / 60) * HOUR_HEIGHT;
-          const heightPx = Math.max(((ev.endMin - ev.startMin) / 60) * HOUR_HEIGHT, 22);
-          const widthPct = 100 / totalCols;
-          const leftPct = ev.colIndex * widthPct;
-
-          const block = document.createElement('div');
-          block.className = 'event-block';
-          block.style.top = `${topPx}px`;
-          block.style.height = `${heightPx}px`;
-          block.style.width = `calc(${widthPct}% - 4px)`;
-          block.style.left = `calc(${leftPct}% + 2px)`;
-          block.style.backgroundColor = cal ? cal.color : '#2563eb';
-          block.innerHTML = `
-            <div class="event-title">${ev.title}</div>
-            <div class="event-meta">${ev.start}–${ev.end}${ev.note ? ' · ' + ev.note : ''}</div>
-          `;
-          block.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openModal(ev, dStr);
-          });
-          dayCol.appendChild(block);
-        });
-
-        body.appendChild(dayCol);
+      tr.querySelector(".td-poly").addEventListener("change", e => {
+        state[key] = { ...data, ...(state[key] || {}), poly: e.target.checked };
+        save();
       });
-    }
-
-    function renderMonthGrid(container, todayStr) {
-      const year = currentDate.getFullYear();
-      const month = currentDate.getMonth();
-      const firstOfMonth = new Date(year, month, 1);
-      const gridStart = getMonday(firstOfMonth);
-
-      const grid = document.createElement('div');
-      grid.className = 'month-grid';
-
-      DAYS_SHORT.forEach(d => {
-        const hdr = document.createElement('div');
-        hdr.className = 'month-day-header';
-        hdr.textContent = d;
-        grid.appendChild(hdr);
+      tr.querySelector(".td-diff").addEventListener("change", e => {
+        state[key] = { ...data, ...(state[key] || {}), diff: e.target.value };
+        save();
+      });
+      tr.querySelector(".td-note").addEventListener("input", e => {
+        state[key] = { ...data, ...(state[key] || {}), note: e.target.value };
+        save();
       });
 
-      for (let i = 0; i < 42; i++) {
-        const cellDate = addDays(gridStart, i);
-        const cStr = toDateStr(cellDate);
-        const isCurrentMonth = cellDate.getMonth() === month;
-        const isToday = cStr === todayStr;
+      tbody.appendChild(tr);
 
-        const cell = document.createElement('div');
-        cell.className = 'month-cell' + (!isCurrentMonth ? ' other-month' : '') + (isToday ? ' today-cell' : '');
-        cell.innerHTML = `<div class="month-cell-num">${cellDate.getDate()}</div>`;
-
-        const evs = getEventsForDate(cellDate).sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
-        evs.slice(0, 4).forEach(ev => {
-          const cal = state.calendars.find(c => c.id === ev.calendarId);
-          const pill = document.createElement('div');
-          pill.className = 'month-pill';
-          pill.style.backgroundColor = cal ? cal.color : '#2563eb';
-          pill.textContent = `${ev.start} ${ev.title}`;
-          pill.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openModal(ev, cStr);
-          });
-          cell.appendChild(pill);
-        });
-        if (evs.length > 4) {
-          const more = document.createElement('div');
-          more.style.fontSize = '11px';
-          more.style.color = 'var(--muted)';
-          more.textContent = `+ ${evs.length - 4} autres`;
-          cell.appendChild(more);
-        }
-
-        cell.addEventListener('click', () => {
-          currentDate = cellDate;
-          calendarView = 'day';
-          document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'day'));
-          renderCalendarView();
-        });
-
-        grid.appendChild(cell);
-      }
-
-      container.innerHTML = '';
-      container.appendChild(grid);
-    }
-
-    function renderYearGrid(container, todayStr) {
-      const year = currentDate.getFullYear();
-      const wrap = document.createElement('div');
-      wrap.className = 'year-grid';
-
-      const datedSet = new Set(state.events.filter(e => e.date).map(e => e.date));
-
-      for (let m = 0; m < 12; m++) {
-        const mDate = new Date(year, m, 1);
-        const mName = mDate.toLocaleDateString('fr-FR', { month: 'long' });
-        const startOffset = getMondayIndex(mDate);
-        const daysInMonth = new Date(year, m + 1, 0).getDate();
-
-        const box = document.createElement('div');
-        box.className = 'mini-month';
-        box.innerHTML = `<div class="mini-month-title">${mName}</div>`;
-
-        const daysGrid = document.createElement('div');
-        daysGrid.className = 'mini-month-days';
-        ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(l => {
-          daysGrid.innerHTML += `<div class="mini-day-lbl">${l}</div>`;
-        });
-
-        for (let blank = 0; blank < startOffset; blank++) {
-          daysGrid.innerHTML += `<div></div>`;
-        }
-
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dObj = new Date(year, m, d);
-          const dStr = toDateStr(dObj);
-          const cell = document.createElement('div');
-          cell.className = 'mini-day' + (dStr === todayStr ? ' today-mini' : '') + (datedSet.has(dStr) ? ' has-dated' : '');
-          cell.textContent = d;
-          cell.addEventListener('click', () => {
-            currentDate = dObj;
-            calendarView = 'day';
-            document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'day'));
-            renderCalendarView();
-          });
-          daysGrid.appendChild(cell);
-        }
-
-        box.querySelector('.mini-month-title').addEventListener('click', () => {
-          currentDate = mDate;
-          calendarView = 'month';
-          document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'month'));
-          renderCalendarView();
-        });
-
-        box.appendChild(daysGrid);
-        wrap.appendChild(box);
-      }
-
-      container.innerHTML = '';
-      container.appendChild(wrap);
-    }
-
-    // Modale créneau
-    const modal = document.getElementById('eventModal');
-    const recSelect = document.getElementById('eventRecurrence');
-    recSelect.addEventListener('change', () => {
-      const isWeekly = recSelect.value === 'weekly';
-      document.getElementById('eventDateGroup').style.display = isWeekly ? 'none' : 'flex';
-      document.getElementById('eventDayGroup').style.display = isWeekly ? 'flex' : 'none';
-    });
-
-    function openModal(ev = null, dateStr = null, start = '08:00', end = '10:00', defaultCalId = null, defaultTitle = '') {
-      const fallbackDate = dateStr || toDateStr(currentDate);
-      document.getElementById('modalTitle').textContent = ev ? 'Modifier le créneau' : 'Nouveau créneau';
-      document.getElementById('eventId').value = ev ? ev.id : '';
-      document.getElementById('eventTitle').value = ev ? ev.title : defaultTitle;
-      document.getElementById('eventCalendar').value = ev ? ev.calendarId : (defaultCalId || state.calendars[0].id);
-
-      const isWeekly = ev ? !ev.date : false;
-      recSelect.value = isWeekly ? 'weekly' : 'dated';
-      document.getElementById('eventDateGroup').style.display = isWeekly ? 'none' : 'flex';
-      document.getElementById('eventDayGroup').style.display = isWeekly ? 'flex' : 'none';
-
-      document.getElementById('eventDate').value = (ev && ev.date) ? ev.date : fallbackDate;
-      document.getElementById('eventDay').value = (ev && typeof ev.day === 'number') ? ev.day : getMondayIndex(parseDateStr(fallbackDate));
-      document.getElementById('eventStart').value = ev ? ev.start : start;
-      document.getElementById('eventEnd').value = ev ? ev.end : end;
-      document.getElementById('eventNote').value = ev ? ev.note : '';
-      document.getElementById('deleteEventBtn').style.display = ev ? 'inline-block' : 'none';
-      modal.classList.add('open');
-      document.getElementById('eventTitle').focus();
-    }
-
-    document.getElementById('openNewEventBtn').addEventListener('click', () => openModal());
-    document.getElementById('closeModalBtn').addEventListener('click', () => modal.classList.remove('open'));
-
-    document.getElementById('saveEventBtn').addEventListener('click', () => {
-      const id = document.getElementById('eventId').value;
-      const title = document.getElementById('eventTitle').value.trim();
-      const calendarId = document.getElementById('eventCalendar').value;
-      const isWeekly = recSelect.value === 'weekly';
-      const date = isWeekly ? null : document.getElementById('eventDate').value;
-      const day = isWeekly ? Number(document.getElementById('eventDay').value) : null;
-      const start = document.getElementById('eventStart').value;
-      const end = document.getElementById('eventEnd').value;
-      const note = document.getElementById('eventNote').value.trim();
-
-      if (!title || timeToMinutes(end) <= timeToMinutes(start)) {
-        alert('Vérifie le titre et assure-toi que l’heure de fin est après l’heure de début.');
-        return;
-      }
-
-      const payload = { id: id || ('ev_' + Date.now()), calendarId, date, day, start, end, title, note };
-
-      if (id) {
-        const idx = state.events.findIndex(e => e.id === id);
-        if (idx !== -1) state.events[idx] = payload;
-      } else {
-        state.events.push(payload);
-      }
-      saveState();
-      renderCalendarView();
-      modal.classList.remove('open');
-    });
-
-    document.getElementById('deleteEventBtn').addEventListener('click', () => {
-      const id = document.getElementById('eventId').value;
-      state.events = state.events.filter(e => e.id !== id);
-      saveState();
-      renderCalendarView();
-      modal.classList.remove('open');
-    });
-
-    // --- PARTIE 2 : TO-DO LIST INTERCONNECTÉE AVEC SOUS-ONGLETS ---
-    function getReviewItemsForSheet(sheet) {
-      const list = [];
-      sheet.exercises.forEach(ex => {
-        if (ex.toReview) list.push({ item: ex, label: ex.num });
-        (ex.subExercises || []).forEach(sub => {
-          if (sub.toReview) list.push({ item: sub, label: `${ex.num} › ${sub.num}` });
-        });
-      });
-      return list;
-    }
-
-    function renderTodoSubtabs() {
-      const bar = document.getElementById('todoSubtabsBar');
-      const hwRemaining = state.homeworkTodos.filter(h => !h.done).length;
-      const chronoRemaining = state.dailyChrono.filter(c => !c.done).length;
-      const classicRemaining = state.classicTodos.filter(t => !t.done).length;
-      const reviewTotal = state.tdSheets.reduce((sum, s) => sum + getReviewItemsForSheet(s).length, 0);
-
-      const tabs = [
-        { id: 'all', label: 'Vue d’ensemble', count: null },
-        { id: 'devoirs', label: 'Devoirs', count: hwRemaining },
-        { id: 'chrono', label: 'Chronologie journalière', count: chronoRemaining },
-        { id: 'classique', label: 'Révisions & Quotidien', count: classicRemaining },
-        { id: 'revoir', label: 'Exos Maths à revoir', count: reviewTotal }
-      ];
-
-      bar.innerHTML = tabs.map(t => `
-        <button class="subtab-btn ${activeTodoSubtab === t.id ? 'active' : ''}" data-subtab="${t.id}">
-          <span>${t.label}</span>
-          ${t.count !== null ? `<span class="subtab-count">${t.count}</span>` : ''}
-        </button>
-      `).join('');
-
-      bar.querySelectorAll('.subtab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeTodoSubtab = btn.dataset.subtab;
-          renderTodoSubtabs();
-          renderTodoBoard();
-        });
-      });
-    }
-
-    function renderTodoBoard() {
-      renderTodoSubtabs();
-      const board = document.getElementById('todoBoard');
-      board.className = 'todo-board' + (activeTodoSubtab !== 'all' ? ' single-view' : '');
-      board.innerHTML = '';
-
-      if (activeTodoSubtab === 'all' || activeTodoSubtab === 'devoirs') {
-        const defaultHwDate = toDateStr(new Date());
-        const hwCard = document.createElement('div');
-        hwCard.className = 'todo-card';
-        hwCard.innerHTML = `
-          <div class="todo-card-header">
-            <div>
-              <h3>Devoirs (liés au Calendrier)</h3>
-              <div class="todo-subtitle">Chaque devoir ajouté crée un créneau daté dans le calque « Devoirs »</div>
-            </div>
-          </div>
-          <form class="todo-form" id="hwForm">
-            <input type="text" id="hwTitle" placeholder="Ex: DM Maths n°4" style="flex:2; min-width:140px;" required />
-            <input type="date" id="hwDate" value="${defaultHwDate}" style="width:130px;" required />
-            <input type="time" id="hwStart" value="18:00" style="width:95px;" required />
-            <input type="number" id="hwDur" value="60" min="15" step="15" title="Durée en minutes" style="width:68px;" />
-            <button type="submit" class="btn btn-primary">+</button>
-          </form>
-          <div class="todo-list-items" id="hwList"></div>
+      const subRows = [];
+      exo.subs.forEach((sub, idx) => {
+        const sKey = `${key}_s${idx}`;
+        const sData = state[sKey] || { note: td.defaultNote || "", poly: false };
+        const str = document.createElement("tr");
+        str.className = "sub-row";
+        str.innerHTML = `
+          <td>↳ Question ${sub}</td>
+          <td style="text-align:center;"><input type="checkbox" class="td-poly" ${sData.poly ? "checked" : ""}></td>
+          <td style="color:#9ca3af;font-size:12px;">—</td>
+          <td><input type="text" class="td-note" placeholder="7,5" value="${sData.note || ""}"></td>
         `;
-        board.appendChild(hwCard);
-
-        const hwList = hwCard.querySelector('#hwList');
-        if (state.homeworkTodos.length === 0) {
-          hwList.innerHTML = `<div class="todo-subtitle">Aucun devoir enregistré.</div>`;
-        } else {
-          state.homeworkTodos.forEach(hw => {
-            const whenLabel = hw.date ? `${formatShortDateFr(hw.date)} ${hw.start}` : `${DAYS_NAMES[hw.day || 0]} ${hw.start}`;
-            const row = document.createElement('div');
-            row.className = 'todo-row' + (hw.done ? ' done-row' : '');
-            row.innerHTML = `
-              <input type="checkbox" ${hw.done ? 'checked' : ''} />
-              <span class="todo-text">${hw.title}</span>
-              <span class="badge-tag badge-amber">${whenLabel} (${hw.duration}m)</span>
-              <button class="cal-del" title="Supprimer">×</button>
-            `;
-            row.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
-              hw.done = e.target.checked;
-              const linkedEv = state.events.find(ev => ev.id === hw.eventId);
-              if (linkedEv) {
-                linkedEv.title = (hw.done ? '✓ ' : '') + hw.title;
-              }
-              saveState();
-              renderCalendarView();
-              renderTodoBoard();
-            });
-            row.querySelector('.cal-del').addEventListener('click', () => {
-              state.homeworkTodos = state.homeworkTodos.filter(item => item.id !== hw.id);
-              state.events = state.events.filter(ev => ev.id !== hw.eventId);
-              saveState();
-              renderCalendarView();
-              renderTodoBoard();
-            });
-            hwList.appendChild(row);
-          });
-        }
-
-        hwCard.querySelector('#hwForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const title = hwCard.querySelector('#hwTitle').value.trim();
-          const date = hwCard.querySelector('#hwDate').value;
-          const start = hwCard.querySelector('#hwStart').value;
-          const duration = parseInt(hwCard.querySelector('#hwDur').value, 10) || 60;
-          if (!title || !date) return;
-
-          const eventId = 'ev_hw_' + Date.now();
-          const end = addMinutesToTime(start, duration);
-
-          state.events.push({
-            id: eventId,
-            calendarId: 'cal_devoirs',
-            date,
-            day: null,
-            start,
-            end,
-            title,
-            note: 'Devoir'
-          });
-
-          state.homeworkTodos.push({
-            id: 'hw_' + Date.now(),
-            title,
-            date,
-            start,
-            duration,
-            done: false,
-            eventId
-          });
-
-          saveState();
-          renderCalendarView();
-          renderTodoBoard();
+        str.querySelector(".td-poly").addEventListener("change", e => {
+          state[sKey] = { ...sData, ...(state[sKey] || {}), poly: e.target.checked };
+          save();
         });
-      }
-
-      if (activeTodoSubtab === 'all' || activeTodoSubtab === 'chrono') {
-        const totalMin = state.dailyChrono.reduce((acc, item) => acc + item.duration, 0);
-        const doneMin = state.dailyChrono.filter(i => i.done).reduce((acc, item) => acc + item.duration, 0);
-
-        const chronoCard = document.createElement('div');
-        chronoCard.className = 'todo-card';
-        chronoCard.innerHTML = `
-          <div class="todo-card-header">
-            <div>
-              <h3>Chronologie journalière</h3>
-              <div class="todo-subtitle">Accompli : ${doneMin} min / ${totalMin} min</div>
-            </div>
-            <button class="btn btn-sm" id="resetChronoBtn" title="Tout décocher pour une nouvelle journée">Nouvelle journée</button>
-          </div>
-          <form class="todo-form" id="chronoForm">
-            <input type="text" id="chronoTitle" placeholder="Ex: 30 min Anki de maths..." style="flex:2;" required />
-            <input type="number" id="chronoDur" value="30" min="5" step="5" style="width:75px;" required />
-            <span style="align-self:center; font-size:12px; color:var(--muted);">min</span>
-            <button type="submit" class="btn btn-primary">+</button>
-          </form>
-          <div class="chrono-list" id="chronoList"></div>
-        `;
-        board.appendChild(chronoCard);
-
-        const chronoList = chronoCard.querySelector('#chronoList');
-        if (state.dailyChrono.length === 0) {
-          chronoList.innerHTML = `<div class="todo-subtitle">Aucune étape dans ta chronologie du jour.</div>`;
-        } else {
-          state.dailyChrono.forEach((item, idx) => {
-            const row = document.createElement('div');
-            row.className = 'chrono-item' + (item.done ? ' done-row' : '');
-            row.innerHTML = `
-              <input type="checkbox" ${item.done ? 'checked' : ''} />
-              <span class="badge-tag badge-blue">${item.duration} min</span>
-              <span class="todo-text">${item.title}</span>
-              <button class="btn btn-sm" data-move="up" ${idx === 0 ? 'disabled' : ''} title="Monter">↑</button>
-              <button class="btn btn-sm" data-move="down" ${idx === state.dailyChrono.length - 1 ? 'disabled' : ''} title="Descendre">↓</button>
-              <button class="cal-del" title="Supprimer">×</button>
-            `;
-            row.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
-              item.done = e.target.checked;
-              saveState();
-              renderTodoBoard();
-            });
-            row.querySelector('[data-move="up"]').addEventListener('click', () => {
-              if (idx === 0) return;
-              [state.dailyChrono[idx - 1], state.dailyChrono[idx]] = [state.dailyChrono[idx], state.dailyChrono[idx - 1]];
-              saveState();
-              renderTodoBoard();
-            });
-            row.querySelector('[data-move="down"]').addEventListener('click', () => {
-              if (idx === state.dailyChrono.length - 1) return;
-              [state.dailyChrono[idx + 1], state.dailyChrono[idx]] = [state.dailyChrono[idx], state.dailyChrono[idx + 1]];
-              saveState();
-              renderTodoBoard();
-            });
-            row.querySelector('.cal-del').addEventListener('click', () => {
-              state.dailyChrono = state.dailyChrono.filter(c => c.id !== item.id);
-              saveState();
-              renderTodoBoard();
-            });
-            chronoList.appendChild(row);
-          });
-        }
-
-        chronoCard.querySelector('#chronoForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const title = chronoCard.querySelector('#chronoTitle').value.trim();
-          const duration = parseInt(chronoCard.querySelector('#chronoDur').value, 10) || 20;
-          if (!title) return;
-          state.dailyChrono.push({ id: 'ch_' + Date.now(), title, duration, done: false });
-          saveState();
-          renderTodoBoard();
+        str.querySelector(".td-note").addEventListener("input", e => {
+          state[sKey] = { ...sData, ...(state[sKey] || {}), note: e.target.value };
+          save();
         });
-
-        chronoCard.querySelector('#resetChronoBtn').addEventListener('click', () => {
-          state.dailyChrono.forEach(c => c.done = false);
-          saveState();
-          renderTodoBoard();
-        });
-      }
-
-      if (activeTodoSubtab === 'all' || activeTodoSubtab === 'classique') {
-        const classicCard = document.createElement('div');
-        classicCard.className = 'todo-card';
-        classicCard.innerHTML = `
-          <div class="todo-card-header">
-            <div>
-              <h3>To-Do classique (Révisions & Quotidien)</h3>
-              <div class="todo-subtitle">Clique sur « Planifier » pour placer une tâche à une date sur le calendrier</div>
-            </div>
-          </div>
-          <form class="todo-form" id="classicForm">
-            <input type="text" id="classicTitle" placeholder="Ex: Ficher chapitre Géopo / Acheter cahier..." style="flex:2;" required />
-            <select id="classicCat" style="width:120px;">
-              <option value="Révision">Révision</option>
-              <option value="Quotidien">Quotidien</option>
-            </select>
-            <button type="submit" class="btn btn-primary">+</button>
-          </form>
-          <div class="todo-list-items" id="classicList"></div>
-        `;
-        board.appendChild(classicCard);
-
-        const classicList = classicCard.querySelector('#classicList');
-        if (state.classicTodos.length === 0) {
-          classicList.innerHTML = `<div class="todo-subtitle">Aucune tâche en attente.</div>`;
-        } else {
-          state.classicTodos.forEach(t => {
-            const row = document.createElement('div');
-            row.className = 'todo-row' + (t.done ? ' done-row' : '');
-            row.innerHTML = `
-              <input type="checkbox" ${t.done ? 'checked' : ''} />
-              <span class="todo-text">${t.title}</span>
-              <span class="badge-tag">${t.category}</span>
-              <button class="btn btn-sm" title="Placer sur le calendrier">Planifier</button>
-              <button class="cal-del" title="Supprimer">×</button>
-            `;
-            row.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
-              t.done = e.target.checked;
-              saveState();
-              renderTodoBoard();
-            });
-            row.querySelector('button.btn-sm').addEventListener('click', () => {
-              switchMainTab('calendrier');
-              openModal(null, toDateStr(new Date()), '18:00', '19:00', 'cal_perso', t.title);
-            });
-            row.querySelector('.cal-del').addEventListener('click', () => {
-              state.classicTodos = state.classicTodos.filter(item => item.id !== t.id);
-              saveState();
-              renderTodoBoard();
-            });
-            classicList.appendChild(row);
-          });
-        }
-
-        classicCard.querySelector('#classicForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const title = classicCard.querySelector('#classicTitle').value.trim();
-          const category = classicCard.querySelector('#classicCat').value;
-          if (!title) return;
-          state.classicTodos.push({ id: 'cl_' + Date.now(), title, category, done: false });
-          saveState();
-          renderTodoBoard();
-        });
-      }
-
-      if (activeTodoSubtab === 'all' || activeTodoSubtab === 'revoir') {
-        const reviewCard = document.createElement('div');
-        reviewCard.className = 'todo-card';
-        reviewCard.innerHTML = `
-          <div class="todo-card-header">
-            <div>
-              <h3>Exos Maths à revoir (par TD)</h3>
-              <div class="todo-subtitle">Synchronisé automatiquement avec la case « À revoir » de tes Tableaux</div>
-            </div>
-          </div>
-          <div class="todo-list-items" id="reviewList"></div>
-        `;
-        board.appendChild(reviewCard);
-
-        const reviewList = reviewCard.querySelector('#reviewList');
-        const sheetsWithReview = state.tdSheets
-          .map(sheet => ({
-            sheet,
-            entries: getReviewItemsForSheet(sheet)
-          }))
-          .filter(group => group.entries.length > 0);
-
-        if (sheetsWithReview.length === 0) {
-          reviewList.innerHTML = `<div class="todo-subtitle">Aucun exercice coché « À revoir » dans tes tableaux de TD.</div>`;
-        } else {
-          sheetsWithReview.forEach(group => {
-            const box = document.createElement('div');
-            box.className = 'review-td-group';
-            box.innerHTML = `
-              <div class="review-td-title">
-                <span>${group.sheet.title}</span>
-                <button class="btn btn-sm">Ouvrir le TD</button>
-              </div>
-            `;
-            box.querySelector('button').addEventListener('click', () => {
-              activeTdId = group.sheet.id;
-              switchMainTab('tableaux');
-              renderTdSidebar();
-              renderTdMain();
-            });
-
-            group.entries.forEach(({ item, label }) => {
-              const statusObj = STATUS_OPTIONS.find(s => s.value === item.status);
-              const row = document.createElement('div');
-              row.className = 'review-exo-item';
-              row.innerHTML = `
-                <div style="flex:1;">
-                  <strong>${label}</strong> · <span>${statusObj ? statusObj.label : ''}</span>
-                  ${item.score ? ` · <span class="badge-tag">${item.score}</span>` : ''}
-                  ${item.note ? `<div style="color:var(--muted); font-size:11px;">${item.note}</div>` : ''}
-                </div>
-                <button class="btn btn-sm" title="Marquer comme revu">✓ Revu</button>
-              `;
-              row.querySelector('button').addEventListener('click', () => {
-                item.toReview = false;
-                saveState();
-                renderTodoBoard();
-                renderTdMain();
-              });
-              box.appendChild(row);
-            });
-
-            reviewList.appendChild(box);
-          });
-        }
-      }
-    }
-
-    // --- PARTIE 3 : TABLEAUX SUIVI TD MATHS (DÉPLIABLE + POLYCOPIÉ + DIFFICULTÉ ALLÉGÉE) ---
-    function renderTdSidebar() {
-      const list = document.getElementById('tdSheetList');
-      list.innerHTML = '';
-
-      state.tdSheets.forEach(sheet => {
-        const doneCount = sheet.exercises.filter(e => ['ok', 'facile'].includes(e.status)).length;
-        const total = sheet.exercises.length;
-        const item = document.createElement('div');
-        item.className = 'cal-item' + (sheet.id === activeTdId ? ' selected' : '');
-        item.innerHTML = `
-          <div style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500;">
-            ${sheet.title} <span style="color:var(--muted); font-size:12px;">(${doneCount}/${total})</span>
-          </div>
-          <button class="cal-del" data-id="${sheet.id}" title="Supprimer ce TD">×</button>
-        `;
-        item.addEventListener('click', (e) => {
-          if (e.target.classList.contains('cal-del')) return;
-          activeTdId = sheet.id;
-          renderTdSidebar();
-          renderTdMain();
-        });
-        item.querySelector('.cal-del').addEventListener('click', () => {
-          if (confirm(`Supprimer « ${sheet.title} » ?`)) {
-            state.tdSheets = state.tdSheets.filter(s => s.id !== sheet.id);
-            if (activeTdId === sheet.id) {
-              activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
-            }
-            saveState();
-            renderTdSidebar();
-            renderTdMain();
-            renderTodoBoard();
-          }
-        });
-        list.appendChild(item);
+        tbody.appendChild(str);
+        subRows.push(str);
       });
-    }
 
-    document.getElementById('newTdForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('newTdName');
-      const title = input.value.trim();
-      if (!title) return;
-      const newSheet = {
-        id: 'td_' + Date.now(),
-        title,
-        exercises: [
-          { id: 'ex_' + Date.now() + '_1', num: 'Exercice 1', status: 'todo', polycopie: false, score: '', toReview: false, note: '', expanded: false, subExercises: [] }
-        ]
-      };
-      state.tdSheets.push(newSheet);
-      activeTdId = newSheet.id;
-      input.value = '';
-      saveState();
-      renderTdSidebar();
-      renderTdMain();
+      if (hasSubs) {
+        tr.addEventListener("click", () => {
+          const open = subRows[0].classList.contains("open");
+          subRows.forEach(r => r.classList.toggle("open", !open));
+          tr.querySelector(".td-arrow").textContent = open ? "▸" : "▾";
+        });
+      }
     });
 
-    document.getElementById('loadCatalogTdBtn').addEventListener('click', () => {
-      const defaults = buildDefaultTdSheets();
-      let added = 0;
-      defaults.forEach(defSheet => {
-        if (!state.tdSheets.some(s => s.id === defSheet.id)) {
-          state.tdSheets.push(defSheet);
-          added++;
-        }
-      });
-      if (added === 0) {
-        alert('Tous les TD pré-remplis sont déjà présents dans ta liste !');
-        return;
-      }
-      if (!activeTdId && state.tdSheets.length > 0) activeTdId = state.tdSheets[0].id;
-      saveState();
-      renderTdSidebar();
-      renderTdMain();
-    });
+    updateStats();
+  }
 
-    function renderTdMain() {
-      const container = document.getElementById('tdMainArea');
-      const sheet = state.tdSheets.find(s => s.id === activeTdId);
-
-      if (!sheet) {
-        container.innerHTML = `
-          <div class="placeholder-box">
-            <h3>Aucun tableau sélectionné</h3>
-            <p>Sélectionne une feuille de TD à gauche ou clique sur « Charger les TD pré-remplis ».</p>
-          </div>
-        `;
-        return;
-      }
-
-      const countOk = sheet.exercises.filter(e => ['ok', 'facile'].includes(e.status)).length;
-      const countPoly = sheet.exercises.filter(e => e.polycopie).length;
-      const countHard = sheet.exercises.filter(e => e.status === 'dur').length;
-      const countReview = getReviewItemsForSheet(sheet).length;
-
-      container.innerHTML = `
-        <div class="cal-toolbar">
-          <input type="text" id="activeTdTitleInput" value="${sheet.title}" style="max-width:360px; font-weight:700; font-size:15px;" />
-          <div class="cal-toolbar-btns">
-            <button class="btn btn-sm" id="toggleAllSubsBtn">Tout déplier / replier</button>
-            <button class="btn btn-sm btn-primary" id="addSingleExoBtn">+ Exercice</button>
-          </div>
-        </div>
-        <div class="td-content">
-          <div class="td-stats">
-            <span class="stat-badge" style="background:#dcfce7; border-color:#86efac;">Acquis / Facile : ${countOk}/${sheet.exercises.length}</span>
-            <span class="stat-badge" style="background:#dbeafe; border-color:#93c5fd; color:#1d4ed8;">Polycopié : ${countPoly}</span>
-            <span class="stat-badge" style="background:#fee2e2; border-color:#fca5a5;">Durs : ${countHard}</span>
-            <span class="stat-badge" style="background:#fff1f2; border-color:#fda4af; color:#be123c;">À revoir : ${countReview}</span>
-          </div>
-
-          <table class="td-table">
-            <thead>
-              <tr>
-                <th style="width:235px">Exercice / Sous-question</th>
-                <th style="width:74px; text-align:center;">Polycopié</th>
-                <th style="width:130px">Difficulté</th>
-                <th style="width:74px; text-align:center;">Note</th>
-                <th style="width:72px; text-align:center;">À revoir</th>
-                <th>Remarque</th>
-                <th style="width:54px"></th>
-              </tr>
-            </thead>
-            <tbody id="tdTableBody"></tbody>
-          </table>
-
-          <div class="batch-add-bar">
-            <span style="font-size:13px; font-weight:500;">Générer d'un coup :</span>
-            <input type="number" id="batchCount" value="5" min="1" max="50" style="width:70px" />
-            <span style="font-size:13px; color:var(--muted);">exercices supplémentaires</span>
-            <button class="btn" id="generateBatchBtn">Créer la liste</button>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('activeTdTitleInput').addEventListener('input', (e) => {
-        sheet.title = e.target.value;
-        saveState();
-        renderTdSidebar();
-        renderTodoBoard();
-      });
-
-      document.getElementById('toggleAllSubsBtn').addEventListener('click', () => {
-        const anyClosed = sheet.exercises.some(ex => ex.subExercises && ex.subExercises.length > 0 && !ex.expanded);
-        sheet.exercises.forEach(ex => {
-          if (ex.subExercises && ex.subExercises.length > 0) ex.expanded = anyClosed;
-        });
-        saveState();
-        renderTdMain();
-      });
-
-      document.getElementById('addSingleExoBtn').addEventListener('click', () => {
-        const nextNum = sheet.exercises.length + 1;
-        sheet.exercises.push({
-          id: 'ex_' + Date.now(),
-          num: 'Exercice ' + nextNum,
-          status: 'todo',
-          polycopie: false,
-          score: '',
-          toReview: false,
-          note: '',
-          expanded: false,
-          subExercises: []
-        });
-        saveState();
-        renderTdSidebar();
-        renderTdMain();
-      });
-
-      document.getElementById('generateBatchBtn').addEventListener('click', () => {
-        const n = parseInt(document.getElementById('batchCount').value, 10);
-        if (!n || n < 1) return;
-        const startIdx = sheet.exercises.length + 1;
-        for (let i = 0; i < n; i++) {
-          sheet.exercises.push({
-            id: 'ex_' + Date.now() + '_' + i,
-            num: 'Exercice ' + (startIdx + i),
-            status: 'todo',
-            polycopie: false,
-            score: '',
-            toReview: false,
-            note: '',
-            expanded: false,
-            subExercises: []
-          });
-        }
-        saveState();
-        renderTdSidebar();
-        renderTdMain();
-      });
-
-      const tbody = document.getElementById('tdTableBody');
-
-      sheet.exercises.forEach(exo => {
-        const subs = exo.subExercises || [];
-        const hasSubs = subs.length > 0;
-
-        const tr = document.createElement('tr');
-        tr.className = 'status-' + exo.status;
-        tr.innerHTML = `
-          <td>
-            <div class="exo-title-cell">
-              <button type="button" class="expand-btn" title="${hasSubs ? 'Déplier / replier les sous-questions' : 'Aucune sous-question'}">
-                ${hasSubs ? (exo.expanded ? '▾' : '▸') : '•'}
-              </button>
-              <input type="text" class="exo-name-input" value="${exo.num}" />
-              ${hasSubs ? `<span class="sub-count-pill">${subs.length}</span>` : ''}
-            </div>
-          </td>
-          <td class="center-check-cell">
-            <input type="checkbox" class="poly-checkbox" ${exo.polycopie ? 'checked' : ''} title="Exercice présent dans le polycopié" />
-          </td>
-          <td>
-            <select class="status-select">
-              ${STATUS_OPTIONS.map(opt => `<option value="${opt.value}" ${exo.status === opt.value ? 'selected' : ''}>${opt.label}</option>`).join('')}
-            </select>
-          </td>
-          <td style="text-align:center;">
-            <input type="text" class="score-input" value="${exo.score || ''}" placeholder="—" />
-          </td>
-          <td class="center-check-cell">
-            <input type="checkbox" class="review-checkbox" ${exo.toReview ? 'checked' : ''} title="Envoyer vers la To-Do List (Exos à revoir)" />
-          </td>
-          <td>
-            <input type="text" class="exo-note-input" value="${exo.note || ''}" placeholder="Remarque..." />
-          </td>
-          <td>
-            <div class="row-actions">
-              <button type="button" class="mini-add-sub" title="Ajouter une sous-question">+q</button>
-              <button type="button" class="cal-del" title="Supprimer cet exercice">×</button>
-            </div>
-          </td>
-        `;
-
-        tr.querySelector('.expand-btn').addEventListener('click', () => {
-          if (!hasSubs) return;
-          exo.expanded = !exo.expanded;
-          saveState();
-          renderTdMain();
-        });
-
-        tr.querySelector('.exo-name-input').addEventListener('input', (e) => {
-          exo.num = e.target.value;
-          saveState();
-          renderTodoBoard();
-        });
-
-        tr.querySelector('.poly-checkbox').addEventListener('change', (e) => {
-          exo.polycopie = e.target.checked;
-          if (exo.subExercises) {
-            exo.subExercises.forEach(s => s.polycopie = e.target.checked);
-          }
-          saveState();
-          renderTdMain();
-        });
-
-        tr.querySelector('.status-select').addEventListener('change', (e) => {
-          exo.status = e.target.value;
-          saveState();
-          renderTdSidebar();
-          renderTdMain();
-          renderTodoBoard();
-        });
-
-        tr.querySelector('.score-input').addEventListener('input', (e) => {
-          exo.score = e.target.value;
-          saveState();
-          renderTodoBoard();
-        });
-
-        tr.querySelector('.review-checkbox').addEventListener('change', (e) => {
-          exo.toReview = e.target.checked;
-          saveState();
-          renderTdMain();
-          renderTodoBoard();
-        });
-
-        tr.querySelector('.exo-note-input').addEventListener('input', (e) => {
-          exo.note = e.target.value;
-          saveState();
-          renderTodoBoard();
-        });
-
-        tr.querySelector('.mini-add-sub').addEventListener('click', () => {
-          if (!exo.subExercises) exo.subExercises = [];
-          const letter = String.fromCharCode(97 + exo.subExercises.length);
-          exo.subExercises.push({
-            id: 'sub_' + Date.now(),
-            num: `Question ${letter})`,
-            status: 'todo',
-            polycopie: exo.polycopie,
-            score: '',
-            toReview: false,
-            note: ''
-          });
-          exo.expanded = true;
-          saveState();
-          renderTdMain();
-        });
-
-        tr.querySelector('.cal-del').addEventListener('click', () => {
-          sheet.exercises = sheet.exercises.filter(item => item.id !== exo.id);
-          saveState();
-          renderTdSidebar();
-          renderTdMain();
-          renderTodoBoard();
-        });
-
-        tbody.appendChild(tr);
-
-        // Rendu des sous-questions si l'exercice est déplié
-        if (hasSubs && exo.expanded) {
-          subs.forEach(sub => {
-            const subTr = document.createElement('tr');
-            subTr.className = 'sub-exo-row status-' + sub.status;
-            subTr.innerHTML = `
-              <td>
-                <div class="exo-title-cell">
-                  <span class="sub-indent">↳</span>
-                  <input type="text" class="exo-name-input" value="${sub.num}" />
-                </div>
-              </td>
-              <td class="center-check-cell">
-                <input type="checkbox" class="poly-checkbox" ${sub.polycopie ? 'checked' : ''} title="Sous-question dans le polycopié" />
-              </td>
-              <td>
-                <select class="status-select">
-                  ${STATUS_OPTIONS.map(opt => `<option value="${opt.value}" ${sub.status === opt.value ? 'selected' : ''}>${opt.label}</option>`).join('')}
-                </select>
-              </td>
-              <td style="text-align:center;">
-                <input type="text" class="score-input" value="${sub.score || ''}" placeholder="—" />
-              </td>
-              <td class="center-check-cell">
-                <input type="checkbox" class="review-checkbox" ${sub.toReview ? 'checked' : ''} title="Envoyer vers la To-Do List (Exos à revoir)" />
-              </td>
-              <td>
-                <input type="text" class="exo-note-input" value="${sub.note || ''}" placeholder="Note sous-question..." />
-              </td>
-              <td style="text-align:right;">
-                <button type="button" class="cal-del" title="Supprimer cette sous-question">×</button>
-              </td>
-            `;
-
-            subTr.querySelector('.exo-name-input').addEventListener('input', (e) => {
-              sub.num = e.target.value;
-              saveState();
-              renderTodoBoard();
-            });
-
-            subTr.querySelector('.poly-checkbox').addEventListener('change', (e) => {
-              sub.polycopie = e.target.checked;
-              saveState();
-            });
-
-            subTr.querySelector('.status-select').addEventListener('change', (e) => {
-              sub.status = e.target.value;
-              saveState();
-              renderTdMain();
-              renderTodoBoard();
-            });
-
-            subTr.querySelector('.score-input').addEventListener('input', (e) => {
-              sub.score = e.target.value;
-              saveState();
-              renderTodoBoard();
-            });
-
-            subTr.querySelector('.review-checkbox').addEventListener('change', (e) => {
-              sub.toReview = e.target.checked;
-              saveState();
-              renderTdMain();
-              renderTodoBoard();
-            });
-
-            subTr.querySelector('.exo-note-input').addEventListener('input', (e) => {
-              sub.note = e.target.value;
-              saveState();
-              renderTodoBoard();
-            });
-
-            subTr.querySelector('.cal-del').addEventListener('click', () => {
-              exo.subExercises = exo.subExercises.filter(s => s.id !== sub.id);
-              saveState();
-              renderTdMain();
-              renderTodoBoard();
-            });
-
-            tbody.appendChild(subTr);
-          });
-        }
-      });
-    }
-
-    // Export et Import manuel JSON
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `sauvegarde-prepa-${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-    });
-
-    document.getElementById('importBtn').addEventListener('click', () => {
-      document.getElementById('importFile').click();
-    });
-
-    document.getElementById('importFile').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const parsed = normalizeState(JSON.parse(ev.target.result));
-          state = parsed;
-          activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
-          saveState();
-          renderAll();
-        } catch {
-          alert('Fichier de sauvegarde invalide.');
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    function renderAll() {
-      renderCalendars();
-      renderCalendarView();
-      renderTodoBoard();
-      renderTdSidebar();
-      renderTdMain();
-    }
-
-    // Initialisation
-    renderAll();
-    if (syncConfig.token && syncConfig.gistId) {
-      pullFromGist(false);
-    } else {
-      updateSyncUI('', 'Synchro off');
-    }
-  </script>
-</body>
-</html>
+  sel.addEventListener("change", () => renderTD(sel.value));
+  renderTD(TD_CATALOG[0].id);
+})();
+</script>
