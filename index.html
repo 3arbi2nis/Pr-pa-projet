@@ -640,7 +640,7 @@
       font-size: 12px;
     }
 
-    /* Onglet Tableaux TD Maths */
+    /* Onglet Tableaux TD Maths (avec sous-questions dépliables & polycopié) */
     .td-content {
       flex: 1;
       overflow-y: auto;
@@ -670,39 +670,99 @@
     .td-table th {
       background: var(--bg);
       text-align: left;
-      padding: 10px 12px;
-      font-size: 12px;
+      padding: 9px 10px;
+      font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
       border-bottom: 1px solid var(--border);
     }
     .td-table td {
-      padding: 8px 10px;
+      padding: 7px 9px;
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
 
-    /* 8 nuances de maîtrise */
+    /* Difficulté allégée */
     tr.status-todo { background-color: #ffffff; }
-    tr.status-skip { background-color: #ecfdf5; }
-    tr.status-parfait { background-color: #dcfce7; }
-    tr.status-bien { background-color: #f0fdf4; }
-    tr.status-indic { background-color: #fefce8; }
-    tr.status-moyen { background-color: #fef3c7; }
-    tr.status-dur { background-color: #ffedd5; }
-    tr.status-extdur { background-color: #fee2e2; }
+    tr.status-ok { background-color: #ecfdf5; }
+    tr.status-facile { background-color: #f0fdf4; }
+    tr.status-moyen { background-color: #fefce8; }
+    tr.status-dur { background-color: #fef2f2; }
 
-    .status-select { font-weight: 600; cursor: pointer; }
-    .exo-name-input { font-weight: 600; background: rgba(255,255,255,0.8); }
-    .exo-note-input { background: rgba(255,255,255,0.8); }
-    .review-check-cell { text-align: center; }
-    .review-check-cell input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
+    /* Lignes principales dépliables & sous-questions */
+    .exo-title-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .expand-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .expand-btn:hover { background: #e2e8f0; }
+    .sub-count-pill {
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(0,0,0,0.05);
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    tr.sub-exo-row td:first-child {
+      padding-left: 34px;
+    }
+    .sub-indent {
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .status-select { font-weight: 500; cursor: pointer; font-size: 12px; }
+    .exo-name-input { font-weight: 600; background: rgba(255,255,255,0.85); }
+    tr.sub-exo-row .exo-name-input { font-weight: 500; font-size: 12.5px; }
+    .exo-note-input { background: rgba(255,255,255,0.85); }
+    .score-input { width: 64px !important; text-align: center; font-weight: 600; background: rgba(255,255,255,0.9); }
+
+    .center-check-cell { text-align: center; }
+    .poly-checkbox {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: #2563eb;
+    }
+    .review-checkbox {
+      width: 16px;
+      height: 16px;
       cursor: pointer;
       accent-color: #dc2626;
     }
+    .row-actions {
+      display: flex;
+      gap: 3px;
+      justify-content: flex-end;
+    }
+    .mini-add-sub {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 1px 5px;
+      cursor: pointer;
+    }
+    .mini-add-sub:hover { color: var(--accent); border-color: var(--accent); }
+
     .batch-add-bar {
       display: flex;
       gap: 8px;
@@ -859,9 +919,14 @@
           <h2>Mes feuilles de TD</h2>
           <div class="cal-list" id="tdSheetList"></div>
           <form class="new-cal-form" id="newTdForm">
-            <input type="text" id="newTdName" placeholder="Ex: TD 03 — Probabilités" required />
+            <input type="text" id="newTdName" placeholder="Ex: TD 09 — ..." required />
             <button type="submit" class="btn">+ Nouveau tableau TD</button>
           </form>
+          <div style="margin-top:12px;">
+            <button type="button" class="btn btn-sm" id="loadCatalogTdBtn" style="width:100%;" title="Ajouter tous les TD pré-remplis manquants">
+              + Charger les TD pré-remplis
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -965,29 +1030,277 @@
     const DAYS_NAMES = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
     const DAYS_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 
+    // Échelle de difficulté allégée
     const STATUS_OPTIONS = [
       { value: 'todo', label: '⚪ À faire' },
-      { value: 'skip', label: '✅ Pas besoin d’y revenir' },
-      { value: 'parfait', label: '🟢 Parfait' },
-      { value: 'bien', label: '🟩 Bien' },
-      { value: 'indic', label: '🟡 Possible avec indication' },
-      { value: 'moyen', label: '🟨 Moyen' },
-      { value: 'dur', label: '🟠 Dur' },
-      { value: 'extdur', label: '🔴 Extrêmement dur' }
+      { value: 'ok', label: '✅ Acquis' },
+      { value: 'facile', label: '🟢 Facile' },
+      { value: 'moyen', label: '🟡 Moyen' },
+      { value: 'dur', label: '🔴 Dur' }
     ];
 
-    const defaultTdSheets = [
+    // Catalogue pré-rempli de tous les TD avec le bon nombre d'exercices et de sous-questions
+    const RAW_TD_CATALOG = [
       {
-        id: 'td_1',
-        title: 'TD 01 — Algèbre linéaire',
-        exercises: [
-          { id: 'ex_1', num: 'Exercice 1', status: 'skip', toReview: false, note: 'Bien maîtriser le pivot de Gauss' },
-          { id: 'ex_2', num: 'Exercice 2', status: 'indic', toReview: true, note: 'Revoir la condition de liberté d’une famille' },
-          { id: 'ex_3', num: 'Exercice 3', status: 'extdur', toReview: true, note: 'Bloqué sur la question 2b' },
-          { id: 'ex_4', num: 'Exercice 4', status: 'todo', toReview: false, note: '' }
+        id: 'td_alg_lagrange',
+        title: 'TD Alg-Lagrange — Interpolation',
+        defaultScore: '7,5',
+        exos: [
+          { n: 1, title: "Cinq outils d'interpolation", subs: ['a) (01)', 'b) (02)', 'c) (03)', 'd) (04)', 'e) (05)'] },
+          { n: 2, title: 'Connexions entre les outils', subs: ['1. Préliminaire', '2. (01) ⇒ autres', '3. (02) ⇒ autres', '4. (03) ⇒ autres', '5. (04) ⇒ autres', '6. (05) ⇒ autres'] }
+        ]
+      },
+      {
+        id: 'td_00',
+        title: 'TD 00 — Rédaction et Raisonnement',
+        exos: [
+          { n: 1, subs: ['a)', 'b)'] },
+          { n: 2, subs: [] },
+          { n: 3, subs: ['a)', 'b)', 'c)'] },
+          { n: 4, subs: ['a)', 'b)', 'c)'] },
+          { n: 5, subs: ['a)', 'b)', 'c)'] },
+          { n: 6, subs: ['a)', 'b)'] },
+          { n: 7, subs: [] },
+          { n: 8, subs: [] },
+          { n: 9, subs: ['a)', 'b)'] },
+          { n: 10, subs: [] },
+          { n: 11, subs: ['a)', 'b)', 'c)'] },
+          { n: 12, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] }
+        ]
+      },
+      {
+        id: 'td_01',
+        title: 'TD 01 — Suites et Fonctions',
+        exos: [
+          { n: 1, title: 'Moyenne de Cesaro', subs: ['a)', 'b)', 'c)'] },
+          { n: 2, title: 'Suite récurrente', subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 3, subs: [] },
+          { n: 4, title: 'Suite récurrente', subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 5, subs: ['a)', 'b)', 'c)'] },
+          { n: 6, title: "D'Alembert", subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 7, title: "Constante d'Euler", subs: ['a)', 'b)'] },
+          { n: 8, subs: ['a)', 'b)'] },
+          { n: 9, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 10, subs: ['1.', '2. a)', '2. b)', '3. a)', '3. b)', '4. a)', '4. b)', '4. c)', '4. d)', '4. e)', '5. a)', '5. b)', '5. c)'] },
+          { n: 11, subs: [] },
+          { n: 12, title: 'Développements limités', subs: ['a)', 'b)', 'c)'] },
+          { n: 13, title: 'Taylor-Young', subs: ['a)', 'b)'] },
+          { n: 14, title: 'Équation différentielle', subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 15, subs: ['a)', 'b)'] },
+          { n: 16, title: 'Taylor reste intégral', subs: ['a)', 'b)', 'c)'] },
+          { n: 17, title: 'Inégalité de Kolmogorov', subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 18, subs: [] },
+          { n: 19, subs: ['a)', 'b)', 'c)'] },
+          { n: 20, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 21, subs: ['a)', 'b)'] }
+        ]
+      },
+      {
+        id: 'td_02',
+        title: 'TD 02 — Sommes et Séries',
+        exos: [
+          { n: 1, title: 'Inversion de Pascal', subs: ['a)', 'b)'] },
+          { n: 2, subs: ['a)', 'b)'] },
+          { n: 3, title: 'Sommes & indicatrices', subs: ['a)', 'b)', 'c)'] },
+          { n: 4, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 5, subs: ['a)', 'b)'] },
+          { n: 6, title: 'Produit de Cauchy', subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 7, subs: [] },
+          { n: 8, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 9, title: 'Séries suite extraite', subs: ['a)', 'b)', 'c)'] },
+          { n: 10, subs: ['a)', 'b)'] },
+          { n: 11, subs: ['a)', 'b)'] },
+          { n: 12, subs: [] },
+          { n: 13, subs: ['(a)', '(b)', '(c)', '(d)', '(e)', '(f)', '(g)'] },
+          { n: 14, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 15, title: 'Séries Alternées', subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 16, title: 'Binôme Négatif', subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 17, subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)', 'g)'] },
+          { n: 18, title: 'Fonction zêta de Riemann', subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)'] },
+          { n: 19, title: 'Séries entières', subs: ['a)', 'b)', 'c)', 'd)', 'e)'] }
+        ]
+      },
+      {
+        id: 'td_03',
+        title: 'TD 03 — Intégrales',
+        exos: [
+          { n: 1, title: 'Inégalité triangulaire', subs: [] },
+          { n: 2, subs: [] },
+          { n: 3, title: 'Inégalité de Jensen', subs: ['a)', 'b)', 'c)'] },
+          { n: 4, subs: ['a)', 'b)', 'c)'] },
+          { n: 5, subs: ['a)', 'b)', 'c)'] },
+          { n: 6, subs: [] },
+          { n: 7, subs: [] },
+          { n: 8, title: 'Changement variable trigo', subs: ['a)', 'b)'] },
+          { n: 9, subs: ['a)', 'b)', 'c)'] },
+          { n: 10, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 11, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 12, subs: ['a)', 'b)', 'c)'] },
+          { n: 13, title: 'Comparaison Série-Intégrale', subs: [] },
+          { n: 14, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 15, subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)'] },
+          { n: 16, title: "Formule d'Erlang", subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 17, title: 'Frullani', subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 18, title: 'Intégrale de Wallis', subs: ['a)', 'b)', 'c)'] },
+          { n: 19, subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)', 'g)'] },
+          { n: 20, title: 'Moments loi normale', subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 21, title: 'Moments loi de Weibull', subs: ['a)', 'b)', 'c)'] },
+          { n: 22, subs: [] },
+          { n: 23, title: 'Limite intégrale à paramètre', subs: ['a)', 'b)', 'c)'] },
+          { n: 24, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 25, title: 'Continuité intégrale à paramètre', subs: ['a)', 'b)', 'c)'] },
+          { n: 26, title: 'Limites fonction des bornes', subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)', 'g)', 'h)'] },
+          { n: 27, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 28, title: 'DL intégrale à paramètre', subs: [] },
+          { n: 29, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] }
+        ]
+      },
+      {
+        id: 'td_04',
+        title: 'TD 04 — Probabilités',
+        exos: [
+          { n: 1, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 2, subs: ['a)', 'b)'] },
+          { n: 3, subs: [] },
+          { n: 4, subs: [] },
+          { n: 5, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 6, title: 'Ruine du joueur', subs: ['1. a)', '1. b)', '1. c)', '1. d)', '2. a)', '2. b)', '2. c)', '3.'] },
+          { n: 7, subs: ['a)', 'b)', 'c)'] },
+          { n: 8, subs: ['1.', '2. a)', '2. b)', '2. c)', '3. a)', '3. b)', '3. c)', '3. d)', '3. e)', '3. f)'] },
+          { n: 9, title: 'Urnes et dérangements', subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)'] },
+          { n: 10, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 11, subs: ['a)', 'b)', 'c)'] },
+          { n: 12, title: 'Borel-Cantelli', subs: ['a)', 'b)', 'c)'] },
+          { n: 13, title: 'Application Borel-Cantelli', subs: ['a)', 'b)', 'c)'] }
+        ]
+      },
+      {
+        id: 'td_05',
+        title: 'TD 05 — Variables aléatoires discrètes',
+        exos: [
+          { n: 1, subs: ['a)', 'b)', 'c)'] },
+          { n: 2, subs: ['a)', 'b)'] },
+          { n: 3, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 4, subs: [] },
+          { n: 5, subs: ['1.', '2.', '3. a)', '3. b)', '4. a)', '4. b)'] },
+          { n: 6, subs: ['a)', 'b)', 'c)'] },
+          { n: 7, subs: ['1. a)', '1. b)', '1. c)', '2. a)', '2. b)', '3. a)', '3. b)', '3. c)', '4.', '5.'] },
+          { n: 8, subs: ['1.', '2.', '3. a)', '3. b)', '3. c)', '3. d)'] },
+          { n: 9, subs: ['a)', 'b)', 'c)'] },
+          { n: 10, subs: ['a)', 'b)', 'c)'] },
+          { n: 11, title: "File d'attente", subs: ['a)', 'b)'] },
+          { n: 12, subs: ['a)', 'b)'] },
+          { n: 13, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 14, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 15, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 16, subs: ['1.', '2. a)', '2. b)', '2. c)'] },
+          { n: 17, subs: ['1.', '2. a)', '2. b)', '3. a)', '3. b)'] }
+        ]
+      },
+      {
+        id: 'td_06',
+        title: 'TD 06 — Couples et Moments',
+        exos: [
+          { n: 1, subs: ['a)', 'b)', 'c)'] },
+          { n: 2, title: 'Couple (U, U²)', subs: ['a)', 'b)'] },
+          { n: 3, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 4, title: 'Longueur de séries', subs: ['1. a)', '1. b)', '1. c)', '2. a)', '2. b)', '3. a)', '3. b)', '3. c)', '3. d)'] },
+          { n: 5, subs: ['1. a)', '1. b)', '2.', '3.', '4.', '5.'] },
+          { n: 6, title: 'Kolmogorov & marche aléatoire', subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)', 'g)'] },
+          { n: 7, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 8, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 9, title: 'Corrélation péages', subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 10, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 11, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 12, subs: ['a)', 'b)', 'c)'] }
+        ]
+      },
+      {
+        id: 'td_07',
+        title: 'TD 07 — Calcul matriciel et Réduction',
+        exos: [
+          { n: 1, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 2, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 3, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 4, subs: ['a)', 'b)'] },
+          { n: 5, subs: ['a)', 'b)', 'c)'] },
+          { n: 6, subs: ['a)', 'b)', 'c)'] },
+          { n: 7, subs: ['a)', 'b)'] },
+          { n: 8, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 9, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 10, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 11, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 12, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 13, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 14, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 15, subs: ['a)', 'b)', 'c)', 'd)', 'e)', 'f)'] },
+          { n: 16, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 17, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 18, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] }
+        ]
+      },
+      {
+        id: 'td_08',
+        title: 'TD 08 — Espaces Vectoriels & App. linéaires',
+        exos: [
+          { n: 1, subs: [] },
+          { n: 2, subs: [] },
+          { n: 3, subs: ['a)', 'b)', 'c)', 'd)', 'e)'] },
+          { n: 4, subs: [] },
+          { n: 5, subs: ['a)', 'b)'] },
+          { n: 6, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 7, subs: [] },
+          { n: 8, subs: ['a)', 'b)', 'c)'] },
+          { n: 9, subs: [] },
+          { n: 10, subs: [] },
+          { n: 11, subs: [] },
+          { n: 12, subs: [] },
+          { n: 13, subs: [] },
+          { n: 14, subs: ['a)', 'b)'] },
+          { n: 15, subs: ['a)', 'b)'] },
+          { n: 16, subs: ['a)', 'b)', 'c)'] },
+          { n: 17, subs: ['a)', 'b)', 'c)'] },
+          { n: 18, subs: ['a)', 'b)', 'c)'] },
+          { n: 19, subs: ['a)', 'b)', 'c)'] },
+          { n: 20, subs: ['1.', '2. a)', '2. b)', '3. a)', '3. b)', '3. c)'] },
+          { n: 21, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 22, subs: ['a)', 'b)'] },
+          { n: 23, subs: ['a)', 'b)'] },
+          { n: 24, subs: ['a)', 'b)', 'c)', 'd)'] },
+          { n: 25, subs: ['a)', 'b)', 'c)'] },
+          { n: 26, subs: ['a)', 'b)', 'c) 1.', 'c) 2.'] },
+          { n: 27, subs: ['a)', 'b)'] }
         ]
       }
     ];
+
+    function buildDefaultTdSheets() {
+      return RAW_TD_CATALOG.map(td => ({
+        id: td.id,
+        title: td.title,
+        exercises: td.exos.map(ex => ({
+          id: `${td.id}_ex_${ex.n}`,
+          num: `Exercice ${ex.n}${ex.title ? ' — ' + ex.title : ''}`,
+          status: 'todo',
+          polycopie: false,
+          score: td.defaultScore || '',
+          toReview: false,
+          note: '',
+          expanded: false,
+          subExercises: ex.subs.map((subLabel, idx) => ({
+            id: `${td.id}_ex_${ex.n}_s_${idx}`,
+            num: `Question ${subLabel}`,
+            status: 'todo',
+            polycopie: false,
+            score: td.defaultScore || '',
+            toReview: false,
+            note: ''
+          }))
+        }))
+      }));
+    }
+
+    const defaultTdSheets = buildDefaultTdSheets();
 
     const defaultData = {
       updatedAt: 0,
@@ -1039,7 +1352,7 @@
 
     function getMonday(d) {
       const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      const jsDay = copy.getDay(); // 0 = Dimanche, 1 = Lundi...
+      const jsDay = copy.getDay();
       const diff = jsDay === 0 ? -6 : 1 - jsDay;
       copy.setDate(copy.getDate() + diff);
       return copy;
@@ -1047,7 +1360,7 @@
 
     function getMondayIndex(d) {
       const jsDay = d.getDay();
-      return jsDay === 0 ? 6 : jsDay - 1; // 0 = Lundi .. 6 = Dimanche
+      return jsDay === 0 ? 6 : jsDay - 1;
     }
 
     function addDays(d, n) {
@@ -1062,6 +1375,15 @@
       return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
     }
 
+    function mapLegacyStatus(st) {
+      if (['skip', 'parfait', 'done'].includes(st)) return 'ok';
+      if (['bien'].includes(st)) return 'facile';
+      if (['indic', 'help'].includes(st)) return 'moyen';
+      if (['extdur', 'redo'].includes(st)) return 'dur';
+      if (['todo', 'ok', 'facile', 'moyen', 'dur'].includes(st)) return st;
+      return 'todo';
+    }
+
     function normalizeState(raw) {
       const s = raw || JSON.parse(JSON.stringify(defaultData));
       if (!s.updatedAt) s.updatedAt = Date.now();
@@ -1070,13 +1392,25 @@
         s.calendars.push({ id: 'cal_devoirs', name: 'Devoirs', color: '#d97706', visible: true });
       }
       if (!s.events) s.events = JSON.parse(JSON.stringify(defaultData.events));
-      if (!s.tdSheets) s.tdSheets = JSON.parse(JSON.stringify(defaultTdSheets));
+      if (!s.tdSheets || s.tdSheets.length === 0) {
+        s.tdSheets = buildDefaultTdSheets();
+      }
       s.tdSheets.forEach(sheet => {
         sheet.exercises.forEach(ex => {
-          if (ex.status === 'done') ex.status = 'parfait';
-          if (ex.status === 'help') ex.status = 'indic';
-          if (ex.status === 'redo') { ex.status = 'dur'; ex.toReview = true; }
+          if (ex.status === 'redo') ex.toReview = true;
+          ex.status = mapLegacyStatus(ex.status);
+          if (typeof ex.polycopie === 'undefined') ex.polycopie = false;
+          if (typeof ex.score === 'undefined') ex.score = '';
           if (typeof ex.toReview === 'undefined') ex.toReview = false;
+          if (typeof ex.expanded === 'undefined') ex.expanded = false;
+          if (!Array.isArray(ex.subExercises)) ex.subExercises = [];
+          ex.subExercises.forEach(sub => {
+            sub.status = mapLegacyStatus(sub.status);
+            if (typeof sub.polycopie === 'undefined') sub.polycopie = false;
+            if (typeof sub.score === 'undefined') sub.score = '';
+            if (typeof sub.toReview === 'undefined') sub.toReview = false;
+            if (typeof sub.note === 'undefined') sub.note = '';
+          });
         });
       });
       if (!s.homeworkTodos) s.homeworkTodos = [];
@@ -1089,7 +1423,7 @@
     let syncConfig = JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY)) || { token: '', gistId: '' };
     let activeTdId = state.tdSheets.length > 0 ? state.tdSheets[0].id : null;
     let activeTodoSubtab = 'all';
-    let calendarView = 'week'; // 'day' | 'week' | 'month' | 'year'
+    let calendarView = 'week';
     let currentDate = new Date();
     let pushTimer = null;
 
@@ -1344,7 +1678,6 @@
       return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
     }
 
-    // Récupérer tous les événements visibles pour une date précise
     function getEventsForDate(dateObj) {
       const dateStr = toDateStr(dateObj);
       const weekdayIdx = getMondayIndex(dateObj);
@@ -1359,7 +1692,6 @@
       });
     }
 
-    // Navigation temporelle
     document.getElementById('prevPeriodBtn').addEventListener('click', () => {
       if (calendarView === 'day') currentDate = addDays(currentDate, -1);
       else if (calendarView === 'week') currentDate = addDays(currentDate, -7);
@@ -1633,7 +1965,7 @@
       container.appendChild(wrap);
     }
 
-    // Modale créneau (Date précise vs Répétition hebdomadaire)
+    // Modale créneau
     const modal = document.getElementById('eventModal');
     const recSelect = document.getElementById('eventRecurrence');
     recSelect.addEventListener('change', () => {
@@ -1705,12 +2037,23 @@
     });
 
     // --- PARTIE 2 : TO-DO LIST INTERCONNECTÉE AVEC SOUS-ONGLETS ---
+    function getReviewItemsForSheet(sheet) {
+      const list = [];
+      sheet.exercises.forEach(ex => {
+        if (ex.toReview) list.push({ item: ex, label: ex.num });
+        (ex.subExercises || []).forEach(sub => {
+          if (sub.toReview) list.push({ item: sub, label: `${ex.num} › ${sub.num}` });
+        });
+      });
+      return list;
+    }
+
     function renderTodoSubtabs() {
       const bar = document.getElementById('todoSubtabsBar');
       const hwRemaining = state.homeworkTodos.filter(h => !h.done).length;
       const chronoRemaining = state.dailyChrono.filter(c => !c.done).length;
       const classicRemaining = state.classicTodos.filter(t => !t.done).length;
-      const reviewTotal = state.tdSheets.reduce((sum, s) => sum + s.exercises.filter(e => e.toReview).length, 0);
+      const reviewTotal = state.tdSheets.reduce((sum, s) => sum + getReviewItemsForSheet(s).length, 0);
 
       const tabs = [
         { id: 'all', label: 'Vue d’ensemble', count: null },
@@ -2002,9 +2345,9 @@
         const sheetsWithReview = state.tdSheets
           .map(sheet => ({
             sheet,
-            exos: sheet.exercises.filter(ex => ex.toReview)
+            entries: getReviewItemsForSheet(sheet)
           }))
-          .filter(group => group.exos.length > 0);
+          .filter(group => group.entries.length > 0);
 
         if (sheetsWithReview.length === 0) {
           reviewList.innerHTML = `<div class="todo-subtitle">Aucun exercice coché « À revoir » dans tes tableaux de TD.</div>`;
@@ -2025,24 +2368,25 @@
               renderTdMain();
             });
 
-            group.exos.forEach(ex => {
-              const statusObj = STATUS_OPTIONS.find(s => s.value === ex.status);
-              const item = document.createElement('div');
-              item.className = 'review-exo-item';
-              item.innerHTML = `
+            group.entries.forEach(({ item, label }) => {
+              const statusObj = STATUS_OPTIONS.find(s => s.value === item.status);
+              const row = document.createElement('div');
+              row.className = 'review-exo-item';
+              row.innerHTML = `
                 <div style="flex:1;">
-                  <strong>${ex.num}</strong> · <span>${statusObj ? statusObj.label : ''}</span>
-                  ${ex.note ? `<div style="color:var(--muted); font-size:11px;">${ex.note}</div>` : ''}
+                  <strong>${label}</strong> · <span>${statusObj ? statusObj.label : ''}</span>
+                  ${item.score ? ` · <span class="badge-tag">${item.score}</span>` : ''}
+                  ${item.note ? `<div style="color:var(--muted); font-size:11px;">${item.note}</div>` : ''}
                 </div>
                 <button class="btn btn-sm" title="Marquer comme revu">✓ Revu</button>
               `;
-              item.querySelector('button').addEventListener('click', () => {
-                ex.toReview = false;
+              row.querySelector('button').addEventListener('click', () => {
+                item.toReview = false;
                 saveState();
                 renderTodoBoard();
                 renderTdMain();
               });
-              box.appendChild(item);
+              box.appendChild(row);
             });
 
             reviewList.appendChild(box);
@@ -2051,13 +2395,13 @@
       }
     }
 
-    // --- PARTIE 3 : TABLEAUX SUIVI TD MATHS ---
+    // --- PARTIE 3 : TABLEAUX SUIVI TD MATHS (DÉPLIABLE + POLYCOPIÉ + DIFFICULTÉ ALLÉGÉE) ---
     function renderTdSidebar() {
       const list = document.getElementById('tdSheetList');
       list.innerHTML = '';
 
       state.tdSheets.forEach(sheet => {
-        const doneCount = sheet.exercises.filter(e => ['skip', 'parfait', 'bien'].includes(e.status)).length;
+        const doneCount = sheet.exercises.filter(e => ['ok', 'facile'].includes(e.status)).length;
         const total = sheet.exercises.length;
         const item = document.createElement('div');
         item.className = 'cal-item' + (sheet.id === activeTdId ? ' selected' : '');
@@ -2098,14 +2442,31 @@
         id: 'td_' + Date.now(),
         title,
         exercises: [
-          { id: 'ex_' + Date.now() + '_1', num: 'Exercice 1', status: 'todo', toReview: false, note: '' },
-          { id: 'ex_' + Date.now() + '_2', num: 'Exercice 2', status: 'todo', toReview: false, note: '' },
-          { id: 'ex_' + Date.now() + '_3', num: 'Exercice 3', status: 'todo', toReview: false, note: '' }
+          { id: 'ex_' + Date.now() + '_1', num: 'Exercice 1', status: 'todo', polycopie: false, score: '', toReview: false, note: '', expanded: false, subExercises: [] }
         ]
       };
       state.tdSheets.push(newSheet);
       activeTdId = newSheet.id;
       input.value = '';
+      saveState();
+      renderTdSidebar();
+      renderTdMain();
+    });
+
+    document.getElementById('loadCatalogTdBtn').addEventListener('click', () => {
+      const defaults = buildDefaultTdSheets();
+      let added = 0;
+      defaults.forEach(defSheet => {
+        if (!state.tdSheets.some(s => s.id === defSheet.id)) {
+          state.tdSheets.push(defSheet);
+          added++;
+        }
+      });
+      if (added === 0) {
+        alert('Tous les TD pré-remplis sont déjà présents dans ta liste !');
+        return;
+      }
+      if (!activeTdId && state.tdSheets.length > 0) activeTdId = state.tdSheets[0].id;
       saveState();
       renderTdSidebar();
       renderTdMain();
@@ -2119,40 +2480,43 @@
         container.innerHTML = `
           <div class="placeholder-box">
             <h3>Aucun tableau sélectionné</h3>
-            <p>Crée une nouvelle feuille de TD dans le menu à gauche pour suivre tes exercices.</p>
+            <p>Sélectionne une feuille de TD à gauche ou clique sur « Charger les TD pré-remplis ».</p>
           </div>
         `;
         return;
       }
 
-      const countMastered = sheet.exercises.filter(e => ['skip', 'parfait', 'bien'].includes(e.status)).length;
-      const countMid = sheet.exercises.filter(e => ['indic', 'moyen'].includes(e.status)).length;
-      const countHard = sheet.exercises.filter(e => ['dur', 'extdur'].includes(e.status)).length;
-      const countReview = sheet.exercises.filter(e => e.toReview).length;
+      const countOk = sheet.exercises.filter(e => ['ok', 'facile'].includes(e.status)).length;
+      const countPoly = sheet.exercises.filter(e => e.polycopie).length;
+      const countHard = sheet.exercises.filter(e => e.status === 'dur').length;
+      const countReview = getReviewItemsForSheet(sheet).length;
 
       container.innerHTML = `
         <div class="cal-toolbar">
-          <input type="text" id="activeTdTitleInput" value="${sheet.title}" style="max-width:340px; font-weight:700; font-size:15px;" />
+          <input type="text" id="activeTdTitleInput" value="${sheet.title}" style="max-width:360px; font-weight:700; font-size:15px;" />
           <div class="cal-toolbar-btns">
-            <button class="btn btn-primary" id="addSingleExoBtn">+ Ajouter un exercice</button>
+            <button class="btn btn-sm" id="toggleAllSubsBtn">Tout déplier / replier</button>
+            <button class="btn btn-sm btn-primary" id="addSingleExoBtn">+ Exercice</button>
           </div>
         </div>
         <div class="td-content">
           <div class="td-stats">
-            <span class="stat-badge" style="background:#dcfce7; border-color:#86efac;">Maîtrisés : ${countMastered}</span>
-            <span class="stat-badge" style="background:#fef3c7; border-color:#fde047;">Moyens / Indic. : ${countMid}</span>
-            <span class="stat-badge" style="background:#fee2e2; border-color:#fca5a5;">Durs / Ext. durs : ${countHard}</span>
+            <span class="stat-badge" style="background:#dcfce7; border-color:#86efac;">Acquis / Facile : ${countOk}/${sheet.exercises.length}</span>
+            <span class="stat-badge" style="background:#dbeafe; border-color:#93c5fd; color:#1d4ed8;">Polycopié : ${countPoly}</span>
+            <span class="stat-badge" style="background:#fee2e2; border-color:#fca5a5;">Durs : ${countHard}</span>
             <span class="stat-badge" style="background:#fff1f2; border-color:#fda4af; color:#be123c;">À revoir : ${countReview}</span>
           </div>
 
           <table class="td-table">
             <thead>
               <tr>
-                <th style="width:155px">Exercice</th>
-                <th style="width:230px">Niveau de réussite</th>
-                <th style="width:85px; text-align:center;">À revoir</th>
-                <th>Petite note / Remarque</th>
-                <th style="width:42px"></th>
+                <th style="width:235px">Exercice / Sous-question</th>
+                <th style="width:74px; text-align:center;">Polycopié</th>
+                <th style="width:130px">Difficulté</th>
+                <th style="width:74px; text-align:center;">Note</th>
+                <th style="width:72px; text-align:center;">À revoir</th>
+                <th>Remarque</th>
+                <th style="width:54px"></th>
               </tr>
             </thead>
             <tbody id="tdTableBody"></tbody>
@@ -2160,8 +2524,8 @@
 
           <div class="batch-add-bar">
             <span style="font-size:13px; font-weight:500;">Générer d'un coup :</span>
-            <input type="number" id="batchCount" value="10" min="1" max="50" style="width:75px" />
-            <span style="font-size:13px; color:var(--muted);">exercices numérotés</span>
+            <input type="number" id="batchCount" value="5" min="1" max="50" style="width:70px" />
+            <span style="font-size:13px; color:var(--muted);">exercices supplémentaires</span>
             <button class="btn" id="generateBatchBtn">Créer la liste</button>
           </div>
         </div>
@@ -2174,14 +2538,27 @@
         renderTodoBoard();
       });
 
+      document.getElementById('toggleAllSubsBtn').addEventListener('click', () => {
+        const anyClosed = sheet.exercises.some(ex => ex.subExercises && ex.subExercises.length > 0 && !ex.expanded);
+        sheet.exercises.forEach(ex => {
+          if (ex.subExercises && ex.subExercises.length > 0) ex.expanded = anyClosed;
+        });
+        saveState();
+        renderTdMain();
+      });
+
       document.getElementById('addSingleExoBtn').addEventListener('click', () => {
         const nextNum = sheet.exercises.length + 1;
         sheet.exercises.push({
           id: 'ex_' + Date.now(),
           num: 'Exercice ' + nextNum,
           status: 'todo',
+          polycopie: false,
+          score: '',
           toReview: false,
-          note: ''
+          note: '',
+          expanded: false,
+          subExercises: []
         });
         saveState();
         renderTdSidebar();
@@ -2197,8 +2574,12 @@
             id: 'ex_' + Date.now() + '_' + i,
             num: 'Exercice ' + (startIdx + i),
             status: 'todo',
+            polycopie: false,
+            score: '',
             toReview: false,
-            note: ''
+            note: '',
+            expanded: false,
+            subExercises: []
           });
         }
         saveState();
@@ -2207,28 +2588,54 @@
       });
 
       const tbody = document.getElementById('tdTableBody');
+
       sheet.exercises.forEach(exo => {
+        const subs = exo.subExercises || [];
+        const hasSubs = subs.length > 0;
+
         const tr = document.createElement('tr');
         tr.className = 'status-' + exo.status;
         tr.innerHTML = `
           <td>
-            <input type="text" class="exo-name-input" value="${exo.num}" />
+            <div class="exo-title-cell">
+              <button type="button" class="expand-btn" title="${hasSubs ? 'Déplier / replier les sous-questions' : 'Aucune sous-question'}">
+                ${hasSubs ? (exo.expanded ? '▾' : '▸') : '•'}
+              </button>
+              <input type="text" class="exo-name-input" value="${exo.num}" />
+              ${hasSubs ? `<span class="sub-count-pill">${subs.length}</span>` : ''}
+            </div>
+          </td>
+          <td class="center-check-cell">
+            <input type="checkbox" class="poly-checkbox" ${exo.polycopie ? 'checked' : ''} title="Exercice présent dans le polycopié" />
           </td>
           <td>
             <select class="status-select">
               ${STATUS_OPTIONS.map(opt => `<option value="${opt.value}" ${exo.status === opt.value ? 'selected' : ''}>${opt.label}</option>`).join('')}
             </select>
           </td>
-          <td class="review-check-cell">
+          <td style="text-align:center;">
+            <input type="text" class="score-input" value="${exo.score || ''}" placeholder="—" />
+          </td>
+          <td class="center-check-cell">
             <input type="checkbox" class="review-checkbox" ${exo.toReview ? 'checked' : ''} title="Envoyer vers la To-Do List (Exos à revoir)" />
           </td>
           <td>
-            <input type="text" class="exo-note-input" value="${exo.note}" placeholder="Ajouter une note, méthode, piège..." />
+            <input type="text" class="exo-note-input" value="${exo.note || ''}" placeholder="Remarque..." />
           </td>
-          <td style="text-align:center">
-            <button class="cal-del" title="Supprimer cette ligne">×</button>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="mini-add-sub" title="Ajouter une sous-question">+q</button>
+              <button type="button" class="cal-del" title="Supprimer cet exercice">×</button>
+            </div>
           </td>
         `;
+
+        tr.querySelector('.expand-btn').addEventListener('click', () => {
+          if (!hasSubs) return;
+          exo.expanded = !exo.expanded;
+          saveState();
+          renderTdMain();
+        });
 
         tr.querySelector('.exo-name-input').addEventListener('input', (e) => {
           exo.num = e.target.value;
@@ -2236,11 +2643,26 @@
           renderTodoBoard();
         });
 
+        tr.querySelector('.poly-checkbox').addEventListener('change', (e) => {
+          exo.polycopie = e.target.checked;
+          if (exo.subExercises) {
+            exo.subExercises.forEach(s => s.polycopie = e.target.checked);
+          }
+          saveState();
+          renderTdMain();
+        });
+
         tr.querySelector('.status-select').addEventListener('change', (e) => {
           exo.status = e.target.value;
           saveState();
           renderTdSidebar();
           renderTdMain();
+          renderTodoBoard();
+        });
+
+        tr.querySelector('.score-input').addEventListener('input', (e) => {
+          exo.score = e.target.value;
+          saveState();
           renderTodoBoard();
         });
 
@@ -2257,6 +2679,23 @@
           renderTodoBoard();
         });
 
+        tr.querySelector('.mini-add-sub').addEventListener('click', () => {
+          if (!exo.subExercises) exo.subExercises = [];
+          const letter = String.fromCharCode(97 + exo.subExercises.length);
+          exo.subExercises.push({
+            id: 'sub_' + Date.now(),
+            num: `Question ${letter})`,
+            status: 'todo',
+            polycopie: exo.polycopie,
+            score: '',
+            toReview: false,
+            note: ''
+          });
+          exo.expanded = true;
+          saveState();
+          renderTdMain();
+        });
+
         tr.querySelector('.cal-del').addEventListener('click', () => {
           sheet.exercises = sheet.exercises.filter(item => item.id !== exo.id);
           saveState();
@@ -2266,6 +2705,88 @@
         });
 
         tbody.appendChild(tr);
+
+        // Rendu des sous-questions si l'exercice est déplié
+        if (hasSubs && exo.expanded) {
+          subs.forEach(sub => {
+            const subTr = document.createElement('tr');
+            subTr.className = 'sub-exo-row status-' + sub.status;
+            subTr.innerHTML = `
+              <td>
+                <div class="exo-title-cell">
+                  <span class="sub-indent">↳</span>
+                  <input type="text" class="exo-name-input" value="${sub.num}" />
+                </div>
+              </td>
+              <td class="center-check-cell">
+                <input type="checkbox" class="poly-checkbox" ${sub.polycopie ? 'checked' : ''} title="Sous-question dans le polycopié" />
+              </td>
+              <td>
+                <select class="status-select">
+                  ${STATUS_OPTIONS.map(opt => `<option value="${opt.value}" ${sub.status === opt.value ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                </select>
+              </td>
+              <td style="text-align:center;">
+                <input type="text" class="score-input" value="${sub.score || ''}" placeholder="—" />
+              </td>
+              <td class="center-check-cell">
+                <input type="checkbox" class="review-checkbox" ${sub.toReview ? 'checked' : ''} title="Envoyer vers la To-Do List (Exos à revoir)" />
+              </td>
+              <td>
+                <input type="text" class="exo-note-input" value="${sub.note || ''}" placeholder="Note sous-question..." />
+              </td>
+              <td style="text-align:right;">
+                <button type="button" class="cal-del" title="Supprimer cette sous-question">×</button>
+              </td>
+            `;
+
+            subTr.querySelector('.exo-name-input').addEventListener('input', (e) => {
+              sub.num = e.target.value;
+              saveState();
+              renderTodoBoard();
+            });
+
+            subTr.querySelector('.poly-checkbox').addEventListener('change', (e) => {
+              sub.polycopie = e.target.checked;
+              saveState();
+            });
+
+            subTr.querySelector('.status-select').addEventListener('change', (e) => {
+              sub.status = e.target.value;
+              saveState();
+              renderTdMain();
+              renderTodoBoard();
+            });
+
+            subTr.querySelector('.score-input').addEventListener('input', (e) => {
+              sub.score = e.target.value;
+              saveState();
+              renderTodoBoard();
+            });
+
+            subTr.querySelector('.review-checkbox').addEventListener('change', (e) => {
+              sub.toReview = e.target.checked;
+              saveState();
+              renderTdMain();
+              renderTodoBoard();
+            });
+
+            subTr.querySelector('.exo-note-input').addEventListener('input', (e) => {
+              sub.note = e.target.value;
+              saveState();
+              renderTodoBoard();
+            });
+
+            subTr.querySelector('.cal-del').addEventListener('click', () => {
+              exo.subExercises = exo.subExercises.filter(s => s.id !== sub.id);
+              saveState();
+              renderTdMain();
+              renderTodoBoard();
+            });
+
+            tbody.appendChild(subTr);
+          });
+        }
       });
     }
 
